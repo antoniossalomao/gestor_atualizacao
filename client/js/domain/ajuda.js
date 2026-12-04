@@ -37,7 +37,7 @@ export const COMO_USAR_TELAS = {
   administracao:
     "Só para administradores: contas e papéis, regras da equipe (prazos, arquivamento, classificação dos sistemas), importação de dados, integrações, backups, auditoria e diagnóstico completo do servidor, com navegação vertical e busca rápida.",
   configuracoes:
-    "As suas preferências: conta e senha, rotina, notificações, tema e realce (padrão Off-white), regras da equipe e ajuda. Valem só para você, em qualquer computador em que você entrar.",
+    "As suas preferências: conta e senha, rotina, notificações, tema e realce (padrão Azul), regras da equipe e ajuda. Valem só para você, em qualquer computador em que você entrar.",
 };
 
 /**
@@ -46,6 +46,16 @@ export const COMO_USAR_TELAS = {
  * CHANGELOG.md do repositório. Mantenha curto: uns seis itens.
  */
 export const NOVIDADES = [
+  {
+    data: "04/12/2026",
+    titulo: "Novo acabamento visual, modo claro calibrado e transição circular de tema",
+    texto: "Paleta dark/claro refinada com bordas sutis, tipografia IBM Plex Sans, azul como cor de destaque padrão, faixa única de KPIs no Resumo, gráfico de tendência sem ruído, barras horizontais harmoniosas e transição de tema em círculo a partir do clique.",
+  },
+  {
+    data: "04/12/2026",
+    titulo: "Tabelas enxutas, pílulas de status e melhorias em Campanhas e Agendamentos",
+    texto: "Atualizações e Clientes passaram para grades limpas em duas linhas (sem cortar códigos nem poluir com colunas vazias), cidades formatadas sem caixa alta, pílulas de situação sem borda com ponto colorido, abas segmentadas em Campanhas e maior contraste no Kanban.",
+  },
   {
     data: "25/11/2026",
     titulo: "Filtros em gaveta flutuante, seletores refinados e Versões oficiais em modal",
@@ -75,16 +85,6 @@ export const NOVIDADES = [
     data: "16/11/2026",
     titulo: "Teclado, validações e transições entre telas",
     texto: "Validação imediata de URLs em Administração › Integrações, salvamento direto por bloco em Operação, edição de versão com Enter/Escape em Sistemas, navegação por setas na Ficha 360°, atalhos M e Delete no sino de notificações e transições suaves entre abas.",
-  },
-  {
-    data: "16/11/2026",
-    titulo: "Administração vertical, índice lateral e busca rápida",
-    texto: "A Administração adotou menu lateral vertical com filtro instantâneo por seções e regras. Todas as abas de Configurações e Administração ganharam o índice lateral \"Nesta página\" para saltar entre blocos.",
-  },
-  {
-    data: "16/11/2026",
-    titulo: "Realce Off-white e paginação alinhada no rodapé",
-    texto: "Nova paleta padrão Off-white em alto contraste nos temas claro e escuro, além da barra de paginação integrada no rodapé das listas de Atualizações e Clientes sem sobrepor linhas.",
   },
 ];
 

@@ -30,7 +30,11 @@ export const temaApp = {
     return window.matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "escuro";
   },
 
-  aplicar(modo = this.atual(), { animar = true } = {}) {
+  /**
+   * @param {"sistema"|"escuro"|"claro"} [modo]
+   * @param {{animar?: boolean, origem?: {x: number, y: number}|null}} [opcoes]
+   */
+  aplicar(modo = this.atual(), { animar = true, origem = null } = {}) {
     const raiz = document.documentElement;
     const efetivoAntes = raiz.style.colorScheme === "light" ? "claro" : raiz.style.colorScheme === "dark" ? "escuro" : null;
     duradouras.set(CHAVE, modo);
@@ -55,11 +59,25 @@ export const temaApp = {
       efetivoAntes &&
       efetivoAntes !== efetivoDepois &&
       !movimentoReduzido &&
-      typeof document.startViewTransition === "function"
+      typeof document.startViewTransition === "function" &&
+      !raiz.classList.contains("is-theme-transitioning")
     ) {
+      // O tema novo abre em circulo a partir do ponto clicado (estilo Dispatch),
+      // animado direto no compositor via clip-path sem travar os elementos.
+      const x = origem && Number.isFinite(origem.x) ? origem.x : window.innerWidth / 2;
+      const y = origem && Number.isFinite(origem.y) ? origem.y : window.innerHeight / 2;
+      const raio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
       raiz.classList.add("is-theme-transitioning");
       const transicao = document.startViewTransition(executar);
-      transicao.finished.finally(() => raiz.classList.remove("is-theme-transitioning")).catch(() => {});
+      transicao.ready
+        .then(() => {
+          raiz.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
+            { duration: 680, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" }
+          );
+        })
+        .catch(() => {});
+      transicao.finished.catch(() => {}).finally(() => raiz.classList.remove("is-theme-transitioning"));
       return modo;
     }
 

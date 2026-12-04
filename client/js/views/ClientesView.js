@@ -125,9 +125,6 @@ export class ClientesView extends View {
           <button type="button" class="btn btn--small btn--danger" data-action="delete" disabled>${iconeHtml("alerta")} Excluir</button>
           <button type="button" class="btn btn--accent btn--small" data-action="toggle-form">+ Novo Cliente</button>
         </div>
-        <p class="text-muted bulk-hint">
-          Dica: segure <kbd>Shift</kbd> e clique em duas linhas para selecionar tudo entre elas.
-        </p>
         <div class="bulk-bar" data-role="bulk" hidden>
           <span class="bulk-bar__count" data-role="bulk-count" aria-live="polite"></span>
           <button type="button" class="btn btn--small btn--ghost" data-action="bulk-limpar">Desmarcar</button>
@@ -178,20 +175,45 @@ export class ClientesView extends View {
     this.table = new TabelaOrdenavel(this.container.querySelector('[data-role="table"]'), {
       ocuparAltura: true,
       columns: [
-        { key: "id", label: "ID", type: "numeric", largura: "50px" },
-        { key: "codigo", label: "Código", largura: "72px" },
-        { key: "nome", label: "Cliente", largura: "22%" },
-        { key: "cidade", label: "Cidade", largura: "110px" },
-        { key: "regimeTributario", label: "Regime tributário", largura: "140px", render: (row) => row.regimeTributario || "—" },
         {
-          key: "grupo",
-          label: "Grupo/Rede",
-          largura: "116px",
-          title: (row) => row.grupo || "",
+          key: "nome",
+          label: "Cliente",
+          largura: "28%",
+          title: (row) => [row.codigo, row.nome].filter(Boolean).join(" — "),
           render: (row) => {
-            const span = document.createElement("span");
-            span.textContent = row.grupo || "—";
-            return span;
+            const wrap = document.createElement("div");
+            wrap.className = "celula-empilhada";
+            const principal = document.createElement("span");
+            principal.className = "celula-principal celula-principal--destaque";
+            principal.textContent = row.nome || "—";
+            wrap.appendChild(principal);
+            const sub = document.createElement("span");
+            sub.className = "celula-sub celula-sub--mono";
+            sub.textContent = [row.codigo, `#${row.id}`].filter(Boolean).join(" · ");
+            wrap.appendChild(sub);
+            return wrap;
+          },
+        },
+        {
+          key: "cidade",
+          label: "Cidade / Grupo",
+          largura: "18%",
+          title: (row) => [row.cidade, row.grupo, row.regimeTributario].filter(Boolean).join(" · "),
+          render: (row) => {
+            const wrap = document.createElement("div");
+            wrap.className = "celula-empilhada";
+            const principal = document.createElement("span");
+            principal.className = "celula-principal";
+            principal.textContent = formatarCidade(row.cidade);
+            wrap.appendChild(principal);
+            const extras = [row.grupo, row.regimeTributario].filter(Boolean).join(" · ");
+            if (extras) {
+              const sub = document.createElement("span");
+              sub.className = "celula-sub";
+              sub.textContent = extras;
+              wrap.appendChild(sub);
+            }
+            return wrap;
           },
         },
         {
@@ -207,24 +229,25 @@ export class ClientesView extends View {
             }
             const wrap = document.createElement("div");
             wrap.className = "client-systems-pills";
-            wrap.style.display = "inline-flex";
-            wrap.style.flexWrap = "wrap";
-            wrap.style.gap = "4px";
-            wrap.style.alignItems = "center";
-            for (const sis of row.sistemas) {
+            const limite = 4;
+            for (const sis of row.sistemas.slice(0, limite)) {
               const chip = document.createElement("span");
-              chip.className = "badge badge--muted";
-              chip.style.fontSize = "var(--txt-xs, 11px)";
-              chip.style.padding = "1px 6px";
-              chip.style.borderRadius = "10px";
+              chip.className = "sistema-chip";
               chip.textContent = sis;
               wrap.appendChild(chip);
+            }
+            if (row.sistemas.length > limite) {
+              const mais = document.createElement("span");
+              mais.className = "sistema-chip sistema-chip--mais";
+              mais.textContent = `+${row.sistemas.length - limite}`;
+              mais.title = row.sistemas.slice(limite).join(", ");
+              wrap.appendChild(mais);
             }
             return wrap;
           },
         },
-        { key: "maquinas", label: "Máquinas", type: "numeric", largura: "86px" },
-        { key: "acoes", label: "Ações", largura: "126px", render: (row) => acoesCliente(row, this.user?.role) },
+        { key: "maquinas", label: "Máquinas", type: "numeric", largura: "88px" },
+        { key: "acoes", label: "Ações", largura: "148px", render: (row) => acoesCliente(row, this.user?.role) },
       ],
       onSelect: (row) => this.abrirFicha(row),
       // Seleção múltipla: marcar um sistema em vários clientes de uma vez
@@ -888,6 +911,17 @@ function acoesCliente(row, role) {
 
 function ehCampoDeTexto(el) {
   return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+}
+
+function formatarCidade(texto) {
+  const limpo = String(texto || "").trim();
+  if (!limpo) return "—";
+  const minusculas = new Set(["de", "da", "do", "das", "dos", "e"]);
+  return limpo
+    .toLocaleLowerCase("pt-BR")
+    .split(/\s+/)
+    .map((p, i) => (i > 0 && minusculas.has(p) ? p : p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1)))
+    .join(" ");
 }
 
 function mensagemDeErro(err) {

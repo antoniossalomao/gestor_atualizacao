@@ -33,8 +33,10 @@ export function blocoDeNumero(chave, nomeIcone, rotulo, destino = "") {
       </div>
       <div class="stat-tile__value-row">
         <div class="stat-tile__value">—</div>
+        <span class="stat-tile__complemento" data-role="complemento"></span>
         <span class="stat-tile__delta" data-role="delta" hidden></span>
       </div>
+      <div class="stat-tile__detalhe" data-role="detalhe"></div>
     </button>`;
 }
 

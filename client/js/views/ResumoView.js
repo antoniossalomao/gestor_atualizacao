@@ -193,6 +193,34 @@ export class ResumoView extends View {
     const semAtualizacaoTile = this.container.querySelector('[data-stat="semAtualizacao"]');
     semAtualizacaoTile.classList.toggle("is-alert", resumo.semAtualizacao.length > 0);
 
+    const definirMeta = (chave, complemento, detalhe) => {
+      const compEl = this.container.querySelector(`[data-stat="${chave}"] [data-role="complemento"]`);
+      const detEl = this.container.querySelector(`[data-stat="${chave}"] [data-role="detalhe"]`);
+      if (compEl) compEl.textContent = complemento;
+      if (detEl) detEl.textContent = detalhe;
+    };
+    if (resumo.atividadeClientes) {
+      const ativ = totaisAtividade(resumo.atividadeClientes);
+      const recentes = (ativ.grupos.find((g) => g.chave === "ate30")?.total ?? 0) + (ativ.grupos.find((g) => g.chave === "ate60")?.total ?? 0);
+      const pct = ativ.total > 0 ? Math.round((recentes / ativ.total) * 100) : 0;
+      definirMeta("clientes", "na base ativa", `${recentes} atualizados nos últimos 60 dias (${pct}%)`);
+    } else {
+      definirMeta("clientes", "na base ativa", "Cadastro geral de clientes");
+    }
+    definirMeta("atualizacoes", "registradas", "Histórico completo da equipe");
+    definirMeta(
+      "mes",
+      "neste mês",
+      resumo.mesAnteriorComparavel
+        ? `${resumo.mesAnteriorComparavel} no mesmo período do mês anterior`
+        : "Mês em andamento"
+    );
+    definirMeta(
+      "semAtualizacao",
+      resumo.semAtualizacao.length === 1 ? "cliente" : "clientes",
+      resumo.semAtualizacao.length > 0 ? "Fora do prazo definido pela equipe" : "Todos dentro do prazo"
+    );
+
     this.resumo = resumo;
     if (resumo.atividadeClientes) {
       this.situacaoEl.innerHTML = corpoAtividade(

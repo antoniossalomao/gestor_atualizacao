@@ -79,7 +79,17 @@ export class SistemasView extends View {
     this.table = new TabelaOrdenavel(this.container.querySelector('[data-role="table"]'), {
       ocuparAltura: true,
       columns: [
-        { key: "cliente", label: "Cliente", largura: "36%" },
+        {
+          key: "cliente",
+          label: "Cliente",
+          largura: "36%",
+          render: (row) => {
+            const span = document.createElement("span");
+            span.className = "celula-principal celula-principal--destaque";
+            span.textContent = row.cliente || "—";
+            return span;
+          },
+        },
         {
           key: "ultima",
           label: "Última atualização",
@@ -99,8 +109,36 @@ export class SistemasView extends View {
             return celula;
           },
         },
-        { key: "situacao", label: "Situação", largura: "24%" },
-        { key: "cidade", label: "Cidade", largura: "20%" },
+        {
+          key: "situacao",
+          label: "Situação",
+          largura: "24%",
+          render: (row) => {
+            const texto = String(row.situacao || "—");
+            const lower = texto.toLowerCase();
+            const tipo = lower.includes("em dia")
+              ? "badge--success"
+              : lower.includes("aguardando") || lower.includes("desatualizado") || lower.includes("atraso")
+                ? "badge--warning"
+                : lower.includes("crític") || lower.includes("erro")
+                  ? "badge--danger"
+                  : "badge--neutral";
+            const pill = document.createElement("span");
+            pill.className = `badge ${tipo}`;
+            pill.textContent = texto;
+            return pill;
+          },
+        },
+        {
+          key: "cidade",
+          label: "Cidade",
+          largura: "20%",
+          render: (row) => {
+            const span = document.createElement("span");
+            span.textContent = formatarCidade(row.cidade);
+            return span;
+          },
+        },
       ],
       rowKey: (row) => row.cliente,
       caption: "Clientes por sistema",
@@ -393,6 +431,17 @@ function situacaoClasse(situacao) {
   if (situacao === "Em dia") return "sistemas-situacao--boa";
   if (situacao === "Aguardando atualização") return "sistemas-situacao--atencao";
   return "sistemas-situacao--neutra";
+}
+
+function formatarCidade(texto) {
+  const limpo = String(texto || "").trim();
+  if (!limpo) return "—";
+  const minusculas = new Set(["de", "da", "do", "das", "dos", "e"]);
+  return limpo
+    .toLocaleLowerCase("pt-BR")
+    .split(/\s+/)
+    .map((p, i) => (i > 0 && minusculas.has(p) ? p : p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1)))
+    .join(" ");
 }
 
 function mensagemDeErro(err) {

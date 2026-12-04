@@ -4,6 +4,17 @@ Diário cronológico das mudanças e decisões relevantes do painel web. Não ve
 
 ---
 
+### Dezembro de 2026
+
+- **Redesign visual inspirado no Dispatch (04/12/2026):**
+  - Paleta dark refinada (`#111315` / `#16191c` / bordas `6%`), modo claro calibrado (`rgba(17, 20, 24, 0.07)`, sombra leve e estados dessaturados), tipografia `IBM Plex Sans` + `IBM Plex Mono`, azul `#3b82f6` como cor de destaque padrão e escala global ajustada (`--zoom-app: 0.85`).
+  - Transição circular de tema via View Transitions (`clip-path` a partir do ponto clicado), `z-index` do cabeçalho corrigido com `--camada-cabecalho`, gatilho da conta em pílula, popovers e seletores animados, `backdrop-filter: blur(3px)` nos overlays e remoção das dicas `<kbd>` visíveis na barra superior e sidebar.
+  - Resumo com faixa única de KPIs em 3 linhas com filete inferior animado, gráfico de tendência SVG sem bolinhas intermediárias (com proteção contra loop no `ResizeObserver`), barra segmentada refinada e gráficos de barras horizontais mais legíveis.
+  - Tabelas de *Atualizações*, *Clientes* e *Sistemas* enxugadas com hierarquia em duas linhas, pílulas de status sem borda com ponto colorido, cidades formatadas sem caixa alta, abas segmentadas e botões sem borda em *Campanhas* e maior legibilidade/contraste no Kanban de *Agendamentos*.
+  - Atualizada a área *Configurações › Sobre e ajuda* (`client/js/domain/ajuda.js`) com as novidades de dezembro.
+
+---
+
 ### Novembro de 2026
 
 - **Atualização de *Sobre e ajuda* e script de deploy Windows (19/11/2026):**

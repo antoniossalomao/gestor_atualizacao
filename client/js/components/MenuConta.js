@@ -156,7 +156,11 @@ export class MenuConta {
       texto.textContent = opcao.rotulo;
       label.append(input, texto);
       input.addEventListener("change", () => {
-        if (input.checked) temaApp.aplicar(opcao.valor);
+        if (!input.checked) return;
+        const caixa = label.getBoundingClientRect();
+        temaApp.aplicar(opcao.valor, {
+          origem: { x: caixa.left + caixa.width / 2, y: caixa.top + caixa.height / 2 },
+        });
       });
       trilho.appendChild(label);
     }

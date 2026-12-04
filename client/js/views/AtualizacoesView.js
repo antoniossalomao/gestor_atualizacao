@@ -150,16 +150,6 @@ export class AtualizacoesView extends View {
 
         <div data-role="filter-chips" class="filter-chips" hidden></div>
         <!--
-          Sem coluna de caixinhas, o Shift+clique não tem NENHUM indício visual
-          na tabela -- é um gesto que ninguém adivinha sozinho. Esta linha é a
-          única pista de que ele existe (a lista de atalhos, aberta com "?",
-          também o documenta -- ver atalhos.js). Fica compacta e discreta acima
-          da tabela, sem roubar respiro vertical.
-        -->
-        <p class="text-muted bulk-hint" style="margin: var(--sp-1) 0 var(--sp-2) 0; font-size: var(--txt-xs); line-height: 1.4; opacity: 0.85;">
-          Dica: segure <kbd>Shift</kbd> e clique em duas linhas para selecionar tudo entre elas.
-        </p>
-        <!--
           Barra de lote. Só existe quando há algo marcado -- uma barra
           permanente dizendo "0 selecionados" com botões desligados ocuparia
           espaço o tempo todo para não oferecer nada na maior parte dele.
@@ -180,46 +170,18 @@ export class AtualizacoesView extends View {
 
     this._montarCampos();
 
-    // Larguras ajustadas para caber sem rolamento horizontal (ver
-    // CHANGELOG): "máquinas" e "ações" estavam estreitas demais para o
-    // próprio conteúdo -- "MÁQUINAS" cortava no meio, e 3 botões de 26px
-    // mais o padding da célula passavam dos 86px reservados, encostando na
-    // barra de rolagem. "obs" ocupava quase um quarto da tabela para
-    // exibir, na prática, poucas palavras.
-    const LARGURAS_ATUALIZACAO = {
-      id: "58px",
-      cliente: "19%",
-      sistema: "16%",
-      // Versão e Data são datas dd/mm/aaaa: abaixo de ~96px a fonte em
-      // negrito corta o ano ("26/09/2..."), mesmo com espaço sobrando nas
-      // colunas de texto livre. "Quem atualizou" cede um pouco da folga.
-      versao: "96px",
-      responsavel: "124px",
-      data: "96px",
-      motivo: "105px",
-      maquinas: "92px",
-      obs: "11%",
-      acoes: "104px",
-    };
-
+    // Grade enxuta no padrao visual do Dispatch (7 colunas limpas com hierarquia em 2 linhas,
+    // preservando ordenacao no servidor e os botoes de acao originais).
     this.table = new TabelaOrdenavel(this.container.querySelector('[data-role="table"]'), {
       ocuparAltura: true,
       columns: [
-        { key: "id", label: "ID", type: "numeric", largura: LARGURAS_ATUALIZACAO.id },
-        ...COLUNAS_ATUALIZACOES.map((c) => ({
-          key: c.key,
-          label: c.label,
-          type: c.key === "data" ? "date" : "text",
-          largura: LARGURAS_ATUALIZACAO[c.key],
-          // A célula é estreita demais para o resumo de vários sistemas
-          // ("B_Vendas: 09/09/2026; B_NFe: 02/09/2026"), que cortava no meio.
-          // Mostra só a versão do primeiro sistema listado -- geralmente uma
-          // data só, do mesmo jeito que uma atualização de um sistema só
-          // sempre apareceu aqui. O resumo inteiro continua no title (hover)
-          // e no relatório/edição, que têm espaço para ele.
-          ...(c.key === "versao" ? { render: (row) => versaoResumida(row) } : {}),
-        })),
-        { key: "acoes", label: "Ações", largura: LARGURAS_ATUALIZACAO.acoes, render: (row) => acoesAtualizacao(row, this.user?.role) },
+        { key: "cliente", label: "Cliente", type: "text", largura: "24%", render: (row) => celulaCliente(row) },
+        { key: "sistema", label: "Sistema / Versão", type: "text", largura: "22%", render: (row) => celulaSistema(row) },
+        { key: "motivo", label: "Motivo", type: "text", largura: "14%", render: (row) => celulaMotivo(row) },
+        { key: "responsavel", label: "Responsável", type: "text", largura: "15%", render: (row) => celulaResponsavel(row) },
+        { key: "maquinas", label: "Máquinas", type: "text", largura: "86px" },
+        { key: "data", label: "Data", type: "date", largura: "104px" },
+        { key: "acoes", label: "Ações", largura: "108px", render: (row) => acoesAtualizacao(row, this.user?.role) },
       ],
       onSelect: (row) => this._carregarNoFormulario(row),
       // Seleção múltipla: esta é a tabela onde faz sentido: importar uma
@@ -1108,22 +1070,65 @@ export class AtualizacoesView extends View {
   }
 }
 
-/**
- * Versão para a coluna estreita da grade: a do primeiro sistema listado
- * (a ordem em que a pessoa digitou), não o resumo de todos. O resumo
- * completo ("B_Vendas: ...; B_NFe: ...") fica só no title, pra quem passar
- * o mouse -- ele já existe pronto em row.versao.
- */
-function versaoResumida(row) {
-  const span = document.createElement("span");
+function versaoCurta(row) {
   if (row.versoes_sistemas != null) {
     const primeiro = splitSistemas(row.sistema)[0] || "";
-    span.textContent = versaoRegistrada(row, primeiro) || "—";
-    span.title = row.versao || "";
-  } else {
-    span.textContent = row.versao || "—";
+    return versaoRegistrada(row, primeiro) || "";
   }
-  return span;
+  return row.versao || "";
+}
+
+function celulaEmpilhada(principal, secundario, { mono = false, destaque = false, titulo = "" } = {}) {
+  const wrap = document.createElement("div");
+  wrap.className = "celula-empilhada";
+  if (titulo) wrap.title = titulo;
+  const linha1 = document.createElement("span");
+  linha1.className = destaque ? "celula-principal celula-principal--destaque" : "celula-principal";
+  linha1.textContent = principal || "—";
+  wrap.appendChild(linha1);
+  if (secundario) {
+    const linha2 = document.createElement("span");
+    linha2.className = mono ? "celula-sub celula-sub--mono" : "celula-sub";
+    linha2.textContent = secundario;
+    wrap.appendChild(linha2);
+  }
+  return wrap;
+}
+
+function celulaCliente(row) {
+  return celulaEmpilhada(row.cliente, `#${row.id}`, { mono: true, destaque: true, titulo: row.cliente || "" });
+}
+
+function celulaSistema(row) {
+  const versao = versaoCurta(row);
+  return celulaEmpilhada(row.sistema, versao, { mono: true, destaque: true, titulo: row.versao || row.sistema || "" });
+}
+
+function celulaMotivo(row) {
+  const texto = String(row.motivo || "").trim();
+  if (!texto) {
+    const vazio = document.createElement("span");
+    vazio.className = "text-muted";
+    vazio.textContent = "—";
+    return vazio;
+  }
+  const lower = texto.toLowerCase();
+  const tipo = lower.includes("erro") || lower.includes("bug") || lower.includes("corre")
+    ? "badge--warning"
+    : lower.includes("implant") || lower.includes("novo")
+      ? "badge--accent"
+      : lower.includes("rotina") || lower.includes("padr") || lower.includes("prevent")
+        ? "badge--success"
+        : "badge--neutral";
+  const pill = document.createElement("span");
+  pill.className = `badge ${tipo}`;
+  pill.textContent = texto;
+  return pill;
+}
+
+function celulaResponsavel(row) {
+  const obs = String(row.obs || "").trim();
+  return celulaEmpilhada(row.responsavel, obs, { titulo: obs || row.responsavel || "" });
 }
 
 function acoesAtualizacao(row, role) {

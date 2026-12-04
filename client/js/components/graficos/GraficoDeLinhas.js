@@ -16,7 +16,9 @@ export class GraficoDeLinhas {
         if (!this.container.clientWidth && !this.container.clientHeight) return;
         const largura = this._larguraGrafico();
         const altura = this._alturaGrafico();
-        if (this.pontos.length && (largura !== this.renderWidth || altura !== this.renderHeight)) this.render(this.pontos);
+        if (this.pontos.length && (Math.abs(largura - this.renderWidth) > 2 || Math.abs(altura - this.renderHeight) > 2)) {
+          this.render(this.pontos);
+        }
       });
       this.observer.observe(container);
     }

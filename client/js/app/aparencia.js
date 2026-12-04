@@ -57,9 +57,9 @@ export const RITMOS = [
  * visual, não a cor aplicada.
  */
 export const REALCES = [
+  { valor: "azul", rotulo: "Azul", hex: "#3b82f6" },
   { valor: "creme", rotulo: "Off-white", hex: "#eae8e4" },
   { valor: "ouro", rotulo: "Ocre", hex: "#9d836a" },
-  { valor: "azul", rotulo: "Azul", hex: "#4a9eff" },
   { valor: "violeta", rotulo: "Violeta", hex: "#a78bfa" },
   { valor: "turquesa", rotulo: "Turquesa", hex: "#2dd4bf" },
   { valor: "verde", rotulo: "Verde", hex: "#4ade80" },
@@ -215,7 +215,7 @@ export const ABAS_RELATORIO = [
 const PADROES = {
   // -- aparência --
   tema: "sistema",
-  realce: "creme",
+  realce: "azul",
   escalaTexto: "padrao",
   movimento: "normal",
   contraste: "normal",
