@@ -1975,6 +1975,15 @@
   letter-spacing: -0.025em;
 }
 
+.situacao__hero {
+  font-family: var(--fonte);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .situacao__barra {
   height: 7px;
   gap: 2px;
@@ -3411,6 +3420,15 @@ input[type="checkbox"] {
 .bar-chart__variacao {
   font-size: 12px;
   font-weight: 500;
+}
+
+.situacao__hero {
+  font-family: var(--fonte);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .situacao__barra {
