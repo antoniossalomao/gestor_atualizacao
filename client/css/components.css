@@ -264,7 +264,6 @@
 }
 .tab-button.is-active svg {
   opacity: 1;
-  color: var(--cor-accent);
 }
 
 .app-sidebar__footer {
@@ -649,7 +648,7 @@
 .app-menu__marcar {
   border: 0;
   background: none;
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
   font-size: var(--txt-xs);
   font-weight: var(--peso-medio);
   cursor: pointer;
@@ -909,23 +908,13 @@ kbd {
   min-width: 0;
 }
 
-/*
- * Linha de dois cards com larguras DIFERENTES, para quando os dois não têm a
- * mesma fome de largura: a lista de situação dos clientes satura por volta
- * de 320px (rótulo, número e porcentagem numa linha), e o gráfico de
- * tendência ao lado melhora com cada pixel a mais.
- *
- * `minmax(280px, 340px)` e não uma largura fixa: abaixo de 280px
- * "Verificação pendente" começaria a quebrar linha, e acima de 340px só
- * cresceria o vazio entre o rótulo e o número -- o defeito que este arranjo
- * veio consertar quando o card ocupava a largura inteira.
- */
+/* A tendência usa a largura livre, com espaço reservado para a frequência. */
 .card-row--aside {
   display: grid;
-  grid-template-columns: minmax(280px, 340px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
 }
 
-.card-row--aside > .card:last-child {
+.card-row--aside > .card {
   display: flex;
   flex-direction: column;
 }
@@ -1143,7 +1132,7 @@ kbd {
   gap: 6px;
   padding: 9px 14px;
   border: 1px solid var(--cor-borda-forte);
-  border-radius: 6px;
+  border-radius: var(--raio-pequeno);
   background: var(--cor-superficie-alta);
   color: var(--cor-texto);
   font-family: var(--fonte-display);
@@ -1238,10 +1227,6 @@ kbd {
   font-weight: var(--peso-forte);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-.btn--sidebar.is-active svg {
-  color: var(--cor-accent);
-}
-
 /* Spinner do botão ocupado (ver core/guard.js). `currentColor` faz ele herdar
    a cor do botão, então funciona igual no accent, no danger e no ghost. */
 .spinner {
@@ -1266,7 +1251,7 @@ kbd {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sp-2);
   min-width: 0;
 }
 
@@ -1281,7 +1266,7 @@ kbd {
 /* `min-height` reservado: sem ele, a mensagem de erro aparecendo empurra o
    resto do formulário para baixo e a tela "pula" enquanto a pessoa digita. */
 .field__hint {
-  min-height: 14px;
+  min-height: 1lh;
   color: var(--cor-vermelho);
   font-size: var(--txt-xs);
 }
@@ -1394,13 +1379,14 @@ input[type="file"]::file-selector-button {
 input::placeholder,
 textarea::placeholder {
   color: var(--cor-texto-fraco);
+  opacity: 1;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--cor-accent);
-  background: var(--cor-superficie);
+  background-color: var(--cor-superficie);
   box-shadow: 0 0 0 3px var(--cor-accent-fraco);
   outline: none;
 }
@@ -1412,10 +1398,11 @@ input[aria-invalid="true"] {
 select {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239aa3af' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-image: linear-gradient(45deg, transparent 50%, var(--cor-texto-fraco) 50%),
+    linear-gradient(135deg, var(--cor-texto-fraco) 50%, transparent 50%);
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 16px 16px;
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
   cursor: pointer;
 }
 
@@ -1546,7 +1533,7 @@ select:hover:not(:disabled) {
 }
 .seletor__opcao.is-selected {
   background: var(--cor-accent-fraco);
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
   font-weight: var(--peso-forte);
 }
 .seletor__check {
@@ -1736,7 +1723,7 @@ select:hover:not(:disabled) {
   flex: 1;
   height: 6px;
   border-radius: var(--raio-pilula);
-  background: var(--cor-borda);
+  background: var(--cor-trilho);
   overflow: hidden;
 }
 .upload-progress__fill {
@@ -1761,13 +1748,13 @@ select:hover:not(:disabled) {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   margin-bottom: var(--sp-4);
   padding-bottom: 2px;
 }
 
 .toolbar .field {
-  min-width: 200px;
+  min-width: min(200px, 100%);
 }
 
 /* O campo de busca some/aumenta junto com o resto da barra, mas o texto do
@@ -1778,7 +1765,7 @@ select:hover:not(:disabled) {
    `.toolbar-spacer` absorvia), o que também deixa a barra mais "fluida" em
    telas largas -- o campo mais importante da barra é o que cresce primeiro. */
 .toolbar .field:has(input[type="search"]) {
-  min-width: 280px;
+  min-width: min(280px, 100%);
   flex: 1 1 260px;
 }
 
@@ -1795,21 +1782,12 @@ select:hover:not(:disabled) {
 }
 
 /* Equalização de controles na toolbar: alinhamento perfeito de inputs, botões e contadores */
-.toolbar .input {
-  height: 38px;
-  min-height: 38px;
-  box-sizing: border-box;
-}
-
+.toolbar .input,
+.toolbar .seletor__trigger,
 .toolbar > .btn,
 .toolbar .menu-acoes > .btn,
 .toolbar .toolbar__clear .btn {
-  height: 38px;
-  min-height: 38px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  min-height: max(40px, calc(var(--txt-md) * 1.4 + var(--sp-4)));
 }
 
 /* Botoes de acao da toolbar em formato icone (38x38 para alinhar com os inputs) */
@@ -1885,19 +1863,10 @@ select:hover:not(:disabled) {
 }
 
 .sistemas-consulta { --sistemas-altura-controle: calc(var(--txt-md) * 1.5 + 20px); }
-.sistemas-toolbar { align-items: flex-end; }
-.sistemas-toolbar .input,
-.sistemas-toolbar > .btn,
-.sistemas-toolbar .toolbar__clear .btn,
 .sistemas-consulta .filtros-painel > .btn,
 .sistemas-oficiais__acoes .input,
 .sistemas-oficiais__acoes .btn { min-height: var(--sistemas-altura-controle); }
-.sistemas-toolbar > .btn { margin-bottom: 0; }
-.sistemas-toolbar .toolbar__clear { padding-bottom: 0; }
 .sistemas-consulta .filtros-painel > .btn { margin-bottom: 0; }
-/* Campos e ações compartilham a linha; referência e contagem ficam abaixo. */
-.sistemas-toolbar .field { min-width: 160px; }
-.sistemas-toolbar .field:has(input[type="search"]) { min-width: 200px; flex: 1 1 200px; }
 .sistemas-resumo { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .sistemas-resumo .result-count { padding-bottom: 0; }
 .sistemas-referencia { margin: 0; color: var(--cor-texto-sub); font-size: var(--txt-sm); line-height: 1.5; }
@@ -2008,7 +1977,6 @@ select:hover:not(:disabled) {
 .sistemas-tabela .data-table td:nth-child(2) { font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) {
   .sistemas-oficiais__row { align-items: flex-start; grid-template-columns: 1fr; }
-  .sistemas-toolbar .field, .sistemas-toolbar .field:has(input[type="search"]) { min-width: 100%; }
 }
 
 .result-count {
@@ -2056,7 +2024,7 @@ select:hover:not(:disabled) {
   background: color-mix(in srgb, var(--cor-superficie) 90%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--sombra-flutuante), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: var(--sombra-flutuante);
   animation: bulk-dock-in var(--dur-media) var(--curva-padrao) both;
 }
 
@@ -2311,7 +2279,7 @@ select:hover:not(:disabled) {
 /* Enquanto revalida, o conteúdo antigo continua visível e legível, só um
    pouco apagado -- o oposto de apagar a tabela e mostrar esqueleto de novo. */
 .table-wrap.is-refreshing {
-  opacity: 0.62;
+  box-shadow: inset 0 2px 0 var(--cor-borda-forte);
 }
 
 .table-scroll {
@@ -2353,8 +2321,12 @@ table.data-table {
   top: 0;
   z-index: 1;
   padding: 0;
-  border-bottom: 1px solid var(--cor-borda);
+  border-bottom: 1px solid var(--cor-borda-forte);
   background: var(--cor-fundo-alt);
+  color: var(--cor-texto-sub);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-extra);
+  line-height: 1.35;
   text-align: left;
   white-space: nowrap;
 }
@@ -2391,13 +2363,9 @@ table.data-table {
   padding: var(--cabecalho-pad-y) var(--linha-pad-x);
   border: 0;
   background: none;
-  color: var(--cor-texto-fraco);
-  font-family: var(--fonte);
-  font-size: 11px;
-  font-weight: var(--peso-forte);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  text-align: left;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
   cursor: pointer;
   transition: color var(--transicao);
 }
@@ -2420,21 +2388,14 @@ table.data-table {
   padding: var(--cabecalho-pad-y) var(--linha-pad-x);
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--cor-texto-fraco);
-  font-family: var(--fonte);
-  font-size: 11px;
-  font-weight: var(--peso-forte);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .data-table th.is-sorted .data-table__sort {
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
 }
 
 .data-table .sort-arrow {
   font-size: var(--txt-2xs);
-  opacity: 0.8;
 }
 
 .data-table td {
@@ -2442,6 +2403,7 @@ table.data-table {
   padding: var(--linha-pad-y) var(--linha-pad-x);
   border-bottom: 1px solid var(--cor-borda);
   color: var(--cor-texto);
+  vertical-align: middle;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2594,7 +2556,7 @@ table.data-table {
 .badge--accent {
   border-color: var(--cor-accent);
   background: var(--cor-accent-fraco);
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
 }
 .badge--success {
   border-color: transparent;
@@ -2927,7 +2889,7 @@ table.data-table {
 }
 
 .modal-ficha-cliente__tabs .btn.is-active {
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
   border-color: var(--cor-accent);
   background: var(--cor-superficie-alta);
   font-weight: var(--peso-forte);
@@ -3157,7 +3119,7 @@ table.data-table {
   line-height: 1.5;
 }
 .cfg-amostra__link {
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
   font-weight: var(--peso-forte);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -3521,7 +3483,7 @@ table.data-table {
 
 .cfg-group__option:has(input:checked) span {
   background: var(--cor-superficie-alta);
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
   box-shadow: var(--sombra-card);
 }
 
@@ -3615,7 +3577,7 @@ table.data-table {
   color: var(--cor-texto);
 }
 .cfg-perfil.is-active .cfg-perfil__nome {
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
 }
 
 .cfg-perfil__desc {
@@ -3854,7 +3816,7 @@ table.data-table {
   transition: opacity var(--transicao);
 }
 .cfg-tema:has(input:checked) .cfg-tema__rotulo {
-  color: var(--cor-accent);
+  color: var(--cor-texto-destaque);
 }
 .cfg-tema:has(input:checked) .cfg-tema__rotulo svg {
   opacity: 1;
@@ -3928,7 +3890,7 @@ table.data-table {
   width: 38px;
   height: 22px;
   border-radius: var(--raio-pilula);
-  background: var(--cor-borda-forte);
+  background: var(--cor-trilho-forte);
   transition: background var(--transicao);
 }
 .interruptor__bolinha {
@@ -6068,7 +6030,7 @@ hr.separator {
   flex: 1;
   min-width: 6px;
   height: 2px;
-  background: var(--cor-borda);
+  background: var(--cor-trilho);
   border-radius: 1px;
 }
 
@@ -6138,20 +6100,6 @@ hr.separator {
   font-size: var(--txt-xs);
 }
 
-.distribution-report-filters {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(170px, 210px) minmax(170px, 210px);
-  gap: var(--sp-3);
-  padding: 0 0 var(--sp-4);
-  align-items: end;
-}
-.distribution-report-filters .field:first-child {
-  min-width: 0;
-}
-.distribution-report-filters .field,
-.distribution-report-filters .input {
-  width: 100%;
-}
 .distribution-report-list {
   display: grid;
   gap: var(--sp-3);
@@ -6583,12 +6531,6 @@ hr.separator {
   font-size: var(--txt-xs);
 }
 
-.versions-filters {
-  padding: 0 0 var(--sp-4);
-}
-.versions-filters .field:first-child {
-  min-width: min(320px, 100%);
-}
 .versions-table__package,
 .versions-table__notes {
   max-width: 260px;
@@ -7458,7 +7400,7 @@ h1, h2, h3, strong {
     padding: 22px var(--pad-tela) 18px;
   }
   .app-header__titles h1 {
-    font-size: 23px;
+    font-size: var(--txt-lg);
   }
   .app-header__actions {
     gap: 8px;
@@ -7471,7 +7413,7 @@ h1, h2, h3, strong {
     flex-direction: column;
   }
   /* A linha desigual é grid, não flex: `flex-direction` não a alcança, e sem
-     esta linha os 280px mínimos da coluna da situação estourariam a tela. */
+     esta linha a largura mínima da frequência estouraria a tela. */
   .card-row--aside {
     grid-template-columns: 1fr;
   }
@@ -7500,9 +7442,6 @@ h1, h2, h3, strong {
   }
   .distribution-section {
     padding: var(--sp-4);
-  }
-  .distribution-report-filters {
-    grid-template-columns: 1fr;
   }
   .distribution-return {
     grid-template-columns: auto minmax(0, 1fr);
@@ -7666,9 +7605,9 @@ h1, h2, h3, strong {
   display: flex;
   flex-direction: column;
   background: var(--cor-superficie);
-  border: 1px solid color-mix(in srgb, var(--cor-borda) 75%, white 25%);
+  border: 1px solid color-mix(in srgb, var(--cor-borda) 75%, transparent);
   border-radius: var(--raio-grande);
-  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08);
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, .8);
   transform: scale(0.96) translateY(12px);
   transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
 }
@@ -7721,12 +7660,11 @@ h1, h2, h3, strong {
 .btn--preset { border-radius: 999px; padding-inline: var(--sp-3); }
 .btn--preset.is-active { color: var(--cor-accent-texto, white); background: var(--cor-accent); border-color: var(--cor-accent); }
 
-.row-actions { display: flex; gap: 4px; align-items: center; opacity: 0.75; transition: opacity 140ms ease; }
+.row-actions { display: flex; gap: var(--sp-1); align-items: center; }
 .row-actions .btn,
 .btn--icon { width: 26px; height: 26px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; border-radius: 4px; }
 .row-actions .btn svg,
 .btn--icon svg { width: 14px; height: 14px; }
-.data-table tbody tr:hover .row-actions, .data-table tbody tr:focus-within .row-actions { opacity: 1; }
 
 /* -- Kanban Board (Aba Agendamentos) -- */
 .kanban-board {
@@ -9454,37 +9392,8 @@ progress.admin-saude__progresso::-moz-progress-bar {
 }
 .campanha__selo.is-alerta { border-color: var(--severidade-alta); color: var(--severidade-alta); }
 .campanha__selo.is-encerrada { background: var(--cor-superficie-alta); }
-/* Filtros e busca alinhados com o padrão do sistema */
 .campanhas__toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
   margin: var(--sp-4) 0 var(--sp-3);
-}
-.campanhas__toolbar .campanhas__busca {
-  height: 38px;
-  min-height: 38px;
-  box-sizing: border-box;
-  flex: 0 1 260px;
-}
-.campanhas__toolbar .filtros-rapidos {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.campanhas__toolbar .filtro-rapido {
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px;
-}
-.campanhas__toolbar .result-count {
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  padding-bottom: 0;
 }
 .campanhas__tabela {
   width: 100%;
@@ -9502,7 +9411,7 @@ progress.admin-saude__progresso::-moz-progress-bar {
 .campanhas__tabela td:nth-child(2) { font-variant-numeric: tabular-nums; }
 .campanha-form { display: grid; gap: var(--sp-3); }
 .campanha-form > p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
-.filtro-rapido__n { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.filtro-rapido__n { font-variant-numeric: tabular-nums; }
 .campanha-form textarea.input { resize: vertical; min-height: 72px; }
 /* A Descrição fica fora da grade (ocupa a largura toda), e a grade não tem
    margem própria: sem isto, ela colava no campo Cidade logo acima. */
@@ -9562,7 +9471,6 @@ progress.admin-saude__progresso::-moz-progress-bar {
   .campanhas__tabela tbody td { display: block; width: auto !important; padding: 0; border: 0; }
   .campanhas__tabela tbody td:nth-child(1) { grid-column: 1 / -1; }
   .campanhas__tabela tbody td:nth-child(4) { grid-column: 2; grid-row: 2 / span 2; align-self: center; }
-  .campanhas__toolbar .campanhas__busca { flex: 1 1 100%; }
 }
 
 /* Importação de planilha (components/ImportacaoModal.js): orientação,
@@ -9834,15 +9742,88 @@ progress.admin-saude__progresso::-moz-progress-bar {
   .cfg-previa table.data-table { min-width: 0; }
 }
 
-/* Atualizações: busca, responsável e seis controles numa linha só em 1440 px
-   com o menu aberto. Com os mínimos genéricos da barra (280 + 200 px), o
-   "+ Nova Atualização" -- a ação principal -- quebrava sozinho para uma
-   segunda linha. */
-@media (min-width: 761px) {
-  .atualizacoes-toolbar { gap: var(--sp-3); }
-  .atualizacoes-toolbar .field { min-width: 150px; }
-  .atualizacoes-toolbar .field:has(input[type="search"]) { min-width: 200px; flex: 1 1 220px; }
-  .atualizacoes-toolbar .toolbar__clear:not(:has(:not([hidden]))) { display: none; }
+.toolbar--filtros {
+  --altura-controle-filtros: max(40px, calc(var(--txt-md) * 1.4 + var(--sp-4)));
+}
+
+.toolbar__busca {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.toolbar__busca .field:has(input[type="search"]) {
+  flex: 1;
+  min-width: 0;
+  max-width: 750px;
+}
+
+.toolbar--filtros .toolbar__filtros {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: var(--altura-controle-filtros);
+  padding-inline: var(--sp-3);
+}
+
+:root:not([data-contraste="alto"]) .toolbar__busca :is(input[type="search"], .toolbar__filtros):not(:hover, :focus, [aria-expanded="true"], [data-active="true"]) {
+  border-color: color-mix(in srgb, var(--cor-texto-fraco) 18%, var(--cor-borda-campo));
+  background-color: color-mix(in srgb, var(--cor-texto) 3%, var(--cor-superficie-alta));
+}
+
+.toolbar__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.toolbar--filtros .toolbar__acoes .btn {
+  min-height: var(--altura-controle-filtros);
+}
+
+.toolbar--filtros .toolbar__acoes .btn--toolbar-icon {
+  padding-inline: 0;
+}
+
+.toolbar__acoes > .result-count {
+  height: auto;
+  margin-inline-end: auto;
+}
+
+.atualizacoes-lista .table-scroll {
+  overflow-x: auto;
+}
+
+.atualizacoes-lista .data-table {
+  min-width: 820px;
+}
+
+.atualizacoes-lista .celula-principal--destaque {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: var(--peso-extra);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .toolbar__acoes {
+    flex-basis: 100%;
+  }
+
+  .atualizacoes-lista .data-table:has(.table-empty) {
+    min-width: 0;
+  }
+
+  .atualizacoes-lista .data-table:has(.table-empty) thead {
+    display: none;
+  }
 }
 
 /* Tabela de Sistemas - indicador lateral */
@@ -9852,7 +9833,7 @@ progress.admin-saude__progresso::-moz-progress-bar {
 .sistemas-situacao--boa { --indicador-situacao: var(--severidade-boa); }
 .sistemas-situacao--atencao { --indicador-situacao: var(--cor-amarelo); }
 .sistemas-situacao--alta { --indicador-situacao: var(--severidade-alta); }
-.sistemas-situacao--neutra { --indicador-situacao: var(--cor-borda-campo); }
+.sistemas-situacao--neutra { --indicador-situacao: var(--cor-texto-fraco); }
 
 /* Refinamento da organização de filtros e painel de versões oficiais */
 .sistemas-referencia {
@@ -10028,10 +10009,6 @@ progress.admin-saude__progresso::-moz-progress-bar {
   background: color-mix(in srgb, var(--cor-texto) 7%, transparent);
   color: var(--cor-texto);
 }
-.tab-button.is-active svg {
-  color: var(--cor-accent);
-}
-
 /* Tipografia: hierarquia só por peso e tamanho, sem ruído. */
 h1, h2, h3, .drawer-header h2, .modal-box__title {
   font-family: var(--fonte-display);

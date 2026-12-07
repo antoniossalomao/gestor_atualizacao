@@ -19,21 +19,21 @@ const PRAZO_PADRAO = 60;
  */
 export const COMO_USAR_TELAS = {
   resumo:
-    "Visão geral da equipe. O card \"Atualização dos Clientes\" diz quantos estão em dia, aguardando ou desatualizados; clique num grupo ou num sistema de \"Onde estão os atrasos\" para ver os clientes. Clicar numa barra de \"Atualizações por sistema\" abre Atualizações já filtrada.",
+    "A tendência mensal fica à esquerda, e a frequência de atualização à direita. Na frequência, clique num grupo ou num sistema com pendências para ver os clientes. Clicar numa barra de \"Atualizações por sistema\" abre Atualizações já filtrada.",
   atualizacoes:
-    "Registro de cada atualização feita num cliente. Use a busca, o responsável e o botão Filtros (período) para recortar; \"+ Nova Atualização\" abre o formulário. Em \"Mais ações\" há exportar e importar planilha; em \"Relatórios\", o texto pronto do período ou do cliente.",
+    "Busque uma atualização ou abra \"Filtros\", ao lado de \"Buscar\", para escolher responsável e período. \"Nova atualização\" abre o formulário. Use \"Mais ações\" para exportar ou importar planilhas e \"Relatórios\" para gerar o texto do período ou do cliente.",
   agendamentos:
-    "Tarefas da equipe em colunas por status (A Fazer, Em Andamento, Sem resposta, Concluído). Arraste o cartão para mudar o status. Tarefas concluídas há mais tempo que o prazo da equipe saem da vista e ficam no filtro \"Arquivadas\".",
+    "Arraste os cartões entre as colunas para mudar o status. Em \"Filtros\", escolha status, prioridade ou um atalho como \"Minhas tarefas\". Depois do prazo configurado, as tarefas concluídas passam para \"Arquivadas\".",
   clientes:
     "Cadastro e ficha 360° dos clientes e seus sistemas. Clique numa linha ou no ícone de olho para abrir a ficha completa (situação das versões, acessos AnyDesk e histórico de chamados). Com várias linhas marcadas (Shift + clique), dá para adicionar um sistema a todas de uma vez.",
   distribuicao:
-    "Agentes do Atualizador instalados nos clientes: último contato, versão em cada máquina e incidentes relatados.",
+    "Acompanhe o último contato, a versão e os incidentes dos agentes. Retornos recentes e Situação dos agentes têm buscas e filtros próprios.",
   versoes:
-    "Envio e publicação dos pacotes que o Atualizador distribui aos clientes.",
+    "Envie e publique os pacotes do Atualizador. No histórico, use \"Filtros\" para separar versões no ar, rascunhos, substituídas e pilotos.",
   sistemas:
-    "Clientes de um sistema com a última atualização e a situação de cada um (abre em B_Vendas ordenado pela última atualização). Filtre pela situação, busque por cliente ou cidade (com ou sem acento), ou use Filtros para ver só quem teve a última atualização antes de uma data. Em \"Versões oficiais\" fica a data e a versão de referência de cada sistema.",
+    "Busque por cliente ou cidade. Em \"Filtros\", escolha o sistema, a situação ou a data de corte. A tela abre em B_Vendas, ordenada pela última atualização. Em \"Versões oficiais\" ficam as referências de cada sistema.",
   campanhas:
-    "Metas de versão: escolha um sistema e uma versão e acompanhe quantos clientes já a receberam. A campanha pode valer para todos os clientes do sistema, para uma cidade ou só para clientes escolhidos.",
+    "Escolha um sistema e uma versão para acompanhar quem já a recebeu. A campanha pode valer para todos os clientes do sistema, uma cidade ou uma lista escolhida. No detalhe, use \"Filtros\" para ver situações como Pendentes ou Atualizados.",
   administracao:
     "Só para administradores: contas e papéis, regras da equipe (prazos, arquivamento, classificação dos sistemas), importação de dados, integrações, backups, auditoria e diagnóstico completo do servidor, com navegação vertical e busca rápida.",
   configuracoes:
@@ -46,6 +46,11 @@ export const COMO_USAR_TELAS = {
  * CHANGELOG.md do repositório. Mantenha curto: uns seis itens.
  */
 export const NOVIDADES = [
+  {
+    data: "07/12/2026",
+    titulo: "Filtros ao lado da busca e temas refinados",
+    texto: "Os filtros das listas ficam agrupados ao lado da busca. O tema claro usa cinzas neutros, os ícones da barra lateral acompanham a cor de destaque e a tendência mensal abre a linha de gráficos do Resumo.",
+  },
   {
     data: "04/12/2026",
     titulo: "Novo acabamento visual, modo claro calibrado e transição circular de tema",
@@ -80,11 +85,6 @@ export const NOVIDADES = [
     data: "16/11/2026",
     titulo: "Resumo em 60 dias, pendências por sistema e filtro na gaveta",
     texto: "O cartão de frequência passou a destacar os clientes atualizados nos últimos 60 dias e exibe os sistemas com mais pendências (com opção \"Ver todos\"). As gavetas de listas rápidas ganharam o campo \"Filtrar na lista...\" com contagem de resultados.",
-  },
-  {
-    data: "16/11/2026",
-    titulo: "Teclado, validações e transições entre telas",
-    texto: "Validação imediata de URLs em Administração › Integrações, salvamento direto por bloco em Operação, edição de versão com Enter/Escape em Sistemas, navegação por setas na Ficha 360°, atalhos M e Delete no sino de notificações e transições suaves entre abas.",
   },
 ];
 

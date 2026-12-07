@@ -20,7 +20,7 @@ import { baixarBlob } from "../components/arquivos.js";
 import { prefs } from "../app/preferencias.js";
 import { aparencia } from "../app/aparencia.js";
 import { Gaveta } from "../components/Gaveta.js";
-import { conectarPopover } from "../components/popover.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 import { montarPresets, intervaloPreset } from "../components/presetsDeData.js";
 import { chipsFiltroAtualizacoes, chipsHtml } from "../templates/filtros.js";
 
@@ -86,49 +86,47 @@ export class AtualizacoesView extends View {
       </form>
 
       <div class="card">
-        <!-- Toolbar principal: controles sempre visíveis -->
-        <div class="toolbar atualizacoes-toolbar">
-          <div class="field">
-            <label class="field__label" for="atu-busca">Buscar</label>
-            <input type="search" class="input" id="atu-busca" data-role="search" placeholder="Filtrar atualizações" />
-          </div>
-          <div class="field">
-            <label class="field__label" for="atu-resp">Responsável</label>
-            <select class="input" id="atu-resp" data-role="responsavel-filter"><option>Todos</option></select>
-          </div>
-          <div class="toolbar__clear">
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
-          </div>
-          <div class="toolbar-spacer"></div>
-          <span class="result-count" data-role="count" aria-live="polite"></span>
-          <!-- Botão ícone que abre/fecha a gavetinha de filtros de data -->
-          <button type="button" class="btn btn--toolbar-icon" data-action="toggle-filtros" popovertarget="atu-filtros-painel" aria-label="Filtros" title="Filtros" aria-expanded="false" aria-controls="atu-filtros-painel">${iconeHtml("filtro")}</button>
-          <!-- Dropdown de relatórios -->
-          <div class="menu-acoes" data-role="menu-relatorios">
-            <button type="button" class="btn btn--toolbar-icon" data-action="toggle-relatorios" popovertarget="atu-menu-relatorios" aria-label="Relatórios" title="Relatórios" aria-expanded="false">${iconeHtml("relatorio")}</button>
-            <div class="menu-acoes__lista" id="atu-menu-relatorios" popover="auto">
-              <button type="button" class="menu-acoes__item" data-action="relatorio-periodo">${iconeHtml("copiar")} Relatório do período</button>
-              <button type="button" class="menu-acoes__item" data-action="relatorio" disabled>${iconeHtml("copiar")} Relatório do cliente</button>
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="atu-busca">Buscar</label>
+              <input type="search" class="input" id="atu-busca" data-role="search" placeholder="Filtrar atualizações" />
             </div>
+            ${botaoFiltros("atu-filtros-painel")}
           </div>
-          <!-- Mais ações: exportar e importar -->
-          <div class="menu-acoes" data-role="menu-acoes">
-            <button type="button" class="btn btn--toolbar-icon" data-action="toggle-mais-acoes" popovertarget="atu-menu-acoes" aria-label="Mais ações" title="Mais ações" aria-expanded="false">${iconeHtml("mais")}</button>
-            <div class="menu-acoes__lista" id="atu-menu-acoes" popover="auto">
-              <button type="button" class="menu-acoes__item" data-action="export">${iconeHtml("download")} Exportar resultado (.xlsx)</button>
-              <button type="button" class="menu-acoes__item" data-action="import">${iconeHtml("upload")} Importar planilha…</button>
+          <div class="toolbar__acoes">
+            <span class="result-count" data-role="count" aria-live="polite"></span>
+            <div class="menu-acoes" data-role="menu-relatorios">
+              <button type="button" class="btn btn--toolbar-icon" data-action="toggle-relatorios" popovertarget="atu-menu-relatorios" aria-label="Relatórios" title="Relatórios" aria-expanded="false">${iconeHtml("relatorio")}</button>
+              <div class="menu-acoes__lista" id="atu-menu-relatorios" popover="auto">
+                <button type="button" class="menu-acoes__item" data-action="relatorio-periodo">${iconeHtml("copiar")} Relatório do período</button>
+                <button type="button" class="menu-acoes__item" data-action="relatorio" disabled>${iconeHtml("copiar")} Relatório do cliente</button>
+              </div>
             </div>
+            <div class="menu-acoes" data-role="menu-acoes">
+              <button type="button" class="btn btn--toolbar-icon" data-action="toggle-mais-acoes" popovertarget="atu-menu-acoes" aria-label="Mais ações" title="Mais ações" aria-expanded="false">${iconeHtml("mais")}</button>
+              <div class="menu-acoes__lista" id="atu-menu-acoes" popover="auto">
+                <button type="button" class="menu-acoes__item" data-action="export">${iconeHtml("download")} Exportar resultado (.xlsx)</button>
+                <button type="button" class="menu-acoes__item" data-action="import">${iconeHtml("upload")} Importar planilha…</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn--toolbar-icon btn--danger" data-action="delete" aria-label="Excluir selecionado" title="Excluir selecionado" disabled>${iconeHtml("lixeira")}</button>
+            <button type="button" class="btn btn--accent btn--small" data-action="nova-atualizacao">+ Nova atualização</button>
           </div>
-          <!-- Excluir: aparece ativo só quando há seleção; lote oculta este -->
-          <button type="button" class="btn btn--toolbar-icon btn--danger" data-action="delete" aria-label="Excluir selecionado" title="Excluir selecionado" disabled>${iconeHtml("lixeira")}</button>
-          <button type="button" class="btn btn--accent btn--small" data-action="nova-atualizacao">+ Nova Atualização</button>
         </div>
 
-        <!-- Gavetinha flutuante de filtros de data -->
-        <div class="filtros-popover" id="atu-filtros-painel" popover="auto" aria-label="Filtros de período">
+        <div class="filtros-popover" id="atu-filtros-painel" popover="auto" aria-label="Filtros de atualizações">
+          <div class="filtros-popover__header">
+            <span class="filtros-popover__title">Filtros</span>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
+          </div>
+          <div class="field">
+            <label class="field__label" id="atu-resp-label" for="atu-resp">Responsável</label>
+            <select class="input" id="atu-resp" data-role="responsavel-filter" aria-labelledby="atu-resp-label"><option>Todos</option></select>
+          </div>
           <div class="filtros-popover__header">
             <span class="filtros-popover__title">Período</span>
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-periodo-popover">Limpar</button>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-periodo-popover">Limpar período</button>
           </div>
           <div class="filtros-popover__grid">
             <div class="field field--periodo">
@@ -163,25 +161,23 @@ export class AtualizacoesView extends View {
           </button>
         </div>
 
-        <div data-role="table"></div>
+        <div class="atualizacoes-lista" data-role="table"></div>
         <div data-role="pagination"></div>
       </div>
     `;
 
     this._montarCampos();
 
-    // Grade enxuta no padrao visual do Dispatch (7 colunas limpas com hierarquia em 2 linhas,
-    // preservando ordenacao no servidor e os botoes de acao originais).
     this.table = new TabelaOrdenavel(this.container.querySelector('[data-role="table"]'), {
       ocuparAltura: true,
       columns: [
-        { key: "cliente", label: "Cliente", type: "text", largura: "24%", render: (row) => celulaCliente(row) },
-        { key: "sistema", label: "Sistema / Versão", type: "text", largura: "22%", render: (row) => celulaSistema(row) },
-        { key: "motivo", label: "Motivo", type: "text", largura: "14%", render: (row) => celulaMotivo(row) },
-        { key: "responsavel", label: "Responsável", type: "text", largura: "15%", render: (row) => celulaResponsavel(row) },
+        { key: "cliente", label: "Cliente", type: "text", largura: "28%", render: (row) => celulaCliente(row) },
+        { key: "sistema", label: "Sistema / Versão", type: "text", render: (row) => celulaSistema(row) },
+        { key: "motivo", label: "Motivo", type: "text", render: (row) => celulaMotivo(row) },
+        { key: "responsavel", label: "Responsável", type: "text", render: (row) => celulaResponsavel(row) },
         { key: "maquinas", label: "Máquinas", type: "text", largura: "86px" },
         { key: "data", label: "Data", type: "date", largura: "104px" },
-        { key: "acoes", label: "Ações", largura: "108px", render: (row) => acoesAtualizacao(row, this.user?.role) },
+        { key: "acoes", label: "Ações", largura: "144px", render: (row) => acoesAtualizacao(row, this.user?.role) },
       ],
       onSelect: (row) => this._carregarNoFormulario(row),
       // Seleção múltipla: esta é a tabela onde faz sentido: importar uma
@@ -200,7 +196,9 @@ export class AtualizacoesView extends View {
             })
           : estadoVazio({
               titulo: "Nenhuma atualização registrada",
-              descricao: "Preencha o formulário acima para registrar a primeira, ou importe uma planilha.",
+              descricao: this.user?.role === "consulta"
+                ? "As atualizações da equipe aparecem aqui."
+                : "Clique em Nova atualização para registrar a primeira ou use Mais ações para importar uma planilha.",
               icone: "atualizacoes",
             }),
       serverSort: true,
@@ -248,9 +246,12 @@ export class AtualizacoesView extends View {
       this._salvarFiltros();
       this._recarregarLista();
     });
-    this.botaoLimparFiltros.addEventListener("click", () => this._limparFiltros());
+    this.botaoLimparFiltros.addEventListener("click", () => {
+      this._fecharPainelFiltros();
+      this._limparFiltros();
+      this.btnFiltros.focus();
+    });
 
-    // -- gavetinha de filtros (popover) --
     this.painelFiltros = this.container.querySelector("#atu-filtros-painel");
     this.btnFiltros = this.container.querySelector('[data-action="toggle-filtros"]');
     this._popoverFiltros = conectarPopover(this.btnFiltros, this.painelFiltros);
@@ -393,25 +394,19 @@ export class AtualizacoesView extends View {
     });
   }
 
-  /** Abre a gavetinha de filtros de data. */
+  /** Abre o painel de filtros. */
   _abrirPainelFiltros() {
     this._popoverFiltros?.abrir();
   }
 
-  /** Fecha a gavetinha de filtros de data (NÃO limpa os filtros). */
+  /** Fecha o painel de filtros sem alterar a seleção. */
   _fecharPainelFiltros() {
     this._popoverFiltros?.fechar();
   }
 
-  /**
-   * Atualiza o indicador do botão de filtros quando há período ativo.
-   */
   _atualizarBotaoFiltros() {
-    const ativo = Boolean(this.desde || this.ate);
-    this.btnFiltros.dataset.active = String(ativo);
-    const label = ativo ? "Filtros (período ativo)" : "Filtros";
-    this.btnFiltros.setAttribute("aria-label", label);
-    this.btnFiltros.title = label;
+    const ativo = this.responsavel !== "Todos" || Boolean(this.desde || this.ate);
+    pintarBotaoFiltros(this.btnFiltros, ativo);
   }
 
 
@@ -574,7 +569,6 @@ export class AtualizacoesView extends View {
 
   _pintarLimparFiltros() {
     this.botaoLimparFiltros.hidden = !this._temFiltro();
-    // Mantém o rótulo do botão Filtros (n) sincronizado com o período ativo
     this._atualizarBotaoFiltros?.();
     const chipsEl = this.container.querySelector('[data-role="filter-chips"]');
     if (!chipsEl) return;
@@ -1101,7 +1095,7 @@ function celulaCliente(row) {
 
 function celulaSistema(row) {
   const versao = versaoCurta(row);
-  return celulaEmpilhada(row.sistema, versao, { mono: true, destaque: true, titulo: row.versao || row.sistema || "" });
+  return celulaEmpilhada(row.sistema, versao, { mono: true, titulo: [row.sistema, versao].filter(Boolean).join(" · ") });
 }
 
 function celulaMotivo(row) {
@@ -1123,6 +1117,7 @@ function celulaMotivo(row) {
   const pill = document.createElement("span");
   pill.className = `badge ${tipo}`;
   pill.textContent = texto;
+  pill.title = texto;
   return pill;
 }
 

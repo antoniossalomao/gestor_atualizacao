@@ -8,6 +8,7 @@ import { tempoRelativo, formatarDataHora } from "../utils/data.js";
 import { prefs } from "../app/preferencias.js";
 import { aparencia } from "../app/aparencia.js";
 import { Modal } from "../components/Modal.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 
 const ACAO_LABEL = {
   criar: "Criou",
@@ -54,23 +55,30 @@ export class HistoricoView extends View {
   _montarDom() {
     this.container.innerHTML = html`
       <div class="card">
-        <div class="toolbar">
-          <div class="field">
-            <label class="field__label" for="his-busca">Buscar</label>
-            <input type="search" class="input" id="his-busca" data-role="search" placeholder="Filtrar histórico" />
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="his-busca">Buscar</label>
+              <input type="search" class="input" id="his-busca" data-role="search" placeholder="Filtrar histórico" />
+            </div>
+            ${botaoFiltros("his-filtros")}
+          </div>
+          <div class="toolbar__acoes">
+            <span class="result-count" data-role="count" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="filtros-popover" id="his-filtros" popover="auto" aria-label="Filtros do histórico">
+          <div class="filtros-popover__header">
+            <span class="filtros-popover__title">Filtros</span>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
           </div>
           <div class="field">
-            <label class="field__label" for="his-tipo">Tipo</label>
-            <select class="input" id="his-tipo" data-role="entidade-filter">
+            <label class="field__label" id="his-tipo-label" for="his-tipo">Tipo</label>
+            <select class="input" id="his-tipo" data-role="entidade-filter" aria-labelledby="his-tipo-label">
               <option value="Todos">Todos</option>
               ${ENTIDADES.map((e) => html`<option value="${e}">${ENTIDADE_LABEL[e]}</option>`)}
             </select>
           </div>
-          <div class="toolbar__clear">
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
-          </div>
-          <div class="toolbar-spacer"></div>
-          <span class="result-count" data-role="count" aria-live="polite"></span>
         </div>
         <div data-role="table"></div>
         <div data-role="pagination"></div>
@@ -143,6 +151,8 @@ export class HistoricoView extends View {
     this.searchInput = this.container.querySelector('[data-role="search"]');
     this.entidadeFilter = this.container.querySelector('[data-role="entidade-filter"]');
     this.botaoLimparFiltros = this.container.querySelector('[data-action="limpar-filtros"]');
+    this.btnFiltros = this.container.querySelector('[data-action="toggle-filtros"]');
+    const { fechar } = conectarPopover(this.btnFiltros, this.container.querySelector("#his-filtros"));
     this.searchInput.value = this.busca;
     this.entidadeFilter.value = this.entidade;
 
@@ -163,7 +173,11 @@ export class HistoricoView extends View {
       this._salvarFiltros();
       this._recarregarLista();
     });
-    this.botaoLimparFiltros.addEventListener("click", () => this._limparFiltros());
+    this.botaoLimparFiltros.addEventListener("click", () => {
+      fechar();
+      this._limparFiltros();
+      this.btnFiltros.focus();
+    });
     this._pintarLimparFiltros();
   }
 
@@ -215,6 +229,7 @@ export class HistoricoView extends View {
 
   _pintarLimparFiltros() {
     this.botaoLimparFiltros.hidden = !this._temFiltro();
+    pintarBotaoFiltros(this.btnFiltros, this.entidade !== "Todos");
   }
 
   _limparFiltros() {

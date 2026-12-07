@@ -7,6 +7,7 @@ import { formatarDataHora, tempoRelativo, formatarBytes } from "../utils/data.js
 import { Modal } from "../components/Modal.js";
 import { ErroApi } from "../api/ApiPainel.js";
 import { casaBusca } from "../utils/busca.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 
 const STATUS = {
   publicada: { texto: "No ar", classe: "badge--success" },
@@ -153,14 +154,20 @@ export class VersoesView extends View {
           <div><span class="dashboard-intro__eyebrow">Catálogo</span><h2 class="card__title">Histórico de versões</h2></div>
           <span class="result-count" data-role="historyCount"></span>
         </div>
-        <div class="toolbar versions-filters">
-          <div class="field">
-            <label class="field__label" for="versions-search">Buscar</label>
-            <input type="search" class="input" id="versions-search" data-role="search" placeholder="Filtrar versões" />
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="versions-search">Buscar</label>
+              <input type="search" class="input" id="versions-search" data-role="search" placeholder="Filtrar versões" />
+            </div>
+            ${botaoFiltros("versions-filtros")}
           </div>
+        </div>
+        <div class="filtros-popover" id="versions-filtros" popover="auto" aria-label="Filtros de versões">
+          <span class="filtros-popover__title">Filtros</span>
           <div class="field">
-            <label class="field__label" for="versions-status">Status</label>
-            <select class="input" id="versions-status" data-role="status">
+            <label class="field__label" id="versions-status-label" for="versions-status">Status</label>
+            <select class="input" id="versions-status" data-role="status" aria-labelledby="versions-status-label">
               <option value="todos">Todos</option>
               <option value="publicada">No ar</option>
               <option value="rascunho">Rascunhos</option>
@@ -168,7 +175,6 @@ export class VersoesView extends View {
               <option value="piloto">Pilotos</option>
             </select>
           </div>
-          <div class="toolbar-spacer"></div>
         </div>
         <div class="table-wrap">
           <table class="data-table versions-table">
@@ -191,6 +197,8 @@ export class VersoesView extends View {
     this.changelogValue = this.container.querySelector('[data-role="changelog-value"]');
     this.uploadProgress = this.container.querySelector('[data-role="upload-progress"]');
     this.pilotSearch = this.container.querySelector('[data-role="pilot-search"]');
+    this.btnFiltros = this.container.querySelector('[data-action="toggle-filtros"]');
+    conectarPopover(this.btnFiltros, this.container.querySelector("#versions-filtros"));
 
     if (this.user?.role === "consulta") {
       this.form.hidden = true;
@@ -373,6 +381,7 @@ export class VersoesView extends View {
   _desenharHistorico() {
     const body = this.container.querySelector('[data-role="history"]');
     if (!body) return;
+    pintarBotaoFiltros(this.btnFiltros, this.filtroStatus !== "todos");
     body.replaceChildren();
 
     const filtradas = this.versions.filter((item) => {

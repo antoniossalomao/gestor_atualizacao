@@ -13,7 +13,7 @@ import { iconeHtml } from "../utils/icones.js";
 import { marcarOcupado } from "../components/botaoOcupado.js";
 import { prefs } from "../app/preferencias.js";
 import { Gaveta } from "../components/Gaveta.js";
-import { conectarPopover } from "../components/popover.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 import { STATUS_CONCLUIDO } from "../domain/agendamento.js";
 import { colunasKanban } from "../templates/agendamentos.js";
 
@@ -106,46 +106,45 @@ export class AgendamentosView extends View {
       </form>
 
       <div class="card agendamentos-board-card">
-        <!-- Toolbar: todos os controles na mesma barra -->
-        <div class="toolbar">
-          <div class="field">
-            <label class="field__label" for="age-busca">Buscar</label>
-            <input type="search" class="input" id="age-busca" data-role="search" placeholder="Filtrar agendamentos" />
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="age-busca">Buscar</label>
+              <input type="search" class="input" id="age-busca" data-role="search" placeholder="Filtrar agendamentos" />
+            </div>
+            ${botaoFiltros("age-filtros-painel")}
+          </div>
+          <div class="toolbar__acoes">
+            <span class="result-count" data-role="count" aria-live="polite"></span>
+            <button type="button" class="btn btn--accent btn--small" data-action="novo-agendamento">+ Novo Agendamento</button>
+          </div>
+        </div>
+
+        <div class="filtros-popover" id="age-filtros-painel" popover="auto" aria-label="Filtros de agendamentos">
+          <div class="filtros-popover__header">
+            <span class="filtros-popover__title">Filtros</span>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
           </div>
           <div class="field">
             <!-- id "age-filtro-*", e não "age-status": esse é o do campo do
                  formulário (ver _montarCampos). Com os dois iguais, o <label>
                  de um apontava para o outro e um dos <select> ficava sem nome
                  para o leitor de tela (achado pelo teste de navegador). -->
-            <label class="field__label" for="age-filtro-status">Status</label>
-            <select class="input" id="age-filtro-status" data-role="status-filter">
+            <label class="field__label" id="age-filtro-status-label" for="age-filtro-status">Status</label>
+            <select class="input" id="age-filtro-status" data-role="status-filter" aria-labelledby="age-filtro-status-label">
               <option>Todos</option>
               ${OPCOES_STATUS.map((s) => html`<option>${s}</option>`)}
               <option value="${FILTRO_ARQUIVADAS}">${FILTRO_ARQUIVADAS}</option>
             </select>
           </div>
           <div class="field">
-            <label class="field__label" for="age-filtro-prioridade">Prioridade</label>
-            <select class="input" id="age-filtro-prioridade" data-role="prioridade-filter">
+            <label class="field__label" id="age-filtro-prioridade-label" for="age-filtro-prioridade">Prioridade</label>
+            <select class="input" id="age-filtro-prioridade" data-role="prioridade-filter" aria-labelledby="age-filtro-prioridade-label">
               <option value="Todas">Todas</option>
               ${OPCOES_PRIORIDADE.slice().reverse().map((p) => html`<option>${p}</option>`)}
             </select>
           </div>
-          <div class="toolbar__clear">
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
-          </div>
-          <div class="toolbar-spacer"></div>
-          <span class="result-count" data-role="count" aria-live="polite"></span>
-          <button type="button" class="btn btn--toolbar-icon" data-action="toggle-filtros" popovertarget="age-filtros-painel" aria-label="Filtros rápidos" title="Filtros rápidos" aria-expanded="false" aria-controls="age-filtros-painel">${iconeHtml("filtro")}</button>
-          <button type="button" class="btn btn--accent btn--small" data-action="novo-agendamento">+ Novo Agendamento</button>
-        </div>
-
-        <!-- Gavetinha flutuante de filtros rápidos -->
-        <div class="filtros-popover" id="age-filtros-painel" popover="auto" aria-label="Filtros rápidos">
-          <div class="filtros-popover__header">
-            <span class="filtros-popover__title">Filtros rápidos</span>
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-rapidos-popover">Limpar</button>
-          </div>
+          <span class="filtros-popover__title">Atalhos</span>
           <div class="filtros-rapidos" data-role="filtros-rapidos" aria-label="Filtros rápidos">
             <button type="button" class="filtro-rapido" data-filtro-rapido="minhas">Minhas tarefas</button>
             <button type="button" class="filtro-rapido" data-filtro-rapido="hoje">Hoje</button>
@@ -211,8 +210,6 @@ export class AgendamentosView extends View {
       this._recarregarLista();
     });
 
-    this.botaoLimparFiltros.addEventListener("click", () => this._limparFiltros());
-
     // -- Filtros rápidos --
     // Cada botão aplica um recorte semântico claro sem exigir que a pessoa
     // saiba qual campo ajustar. "Minhas tarefas" usa o nome do usuário logado;
@@ -220,9 +217,11 @@ export class AgendamentosView extends View {
     // alias do status especial que já existia no select.
     this.btnFiltros = this.container.querySelector('[data-action="toggle-filtros"]');
     this.painelFiltros = this.container.querySelector("#age-filtros-painel");
-    conectarPopover(this.btnFiltros, this.painelFiltros);
-    this.painelFiltros?.querySelector('[data-action="limpar-rapidos-popover"]')?.addEventListener("click", () => {
+    const { fechar } = conectarPopover(this.btnFiltros, this.painelFiltros);
+    this.botaoLimparFiltros.addEventListener("click", () => {
+      fechar();
       this._limparFiltros();
+      this.btnFiltros.focus();
     });
     this.filtrosRapidosEl = this.container.querySelector('[data-role="filtros-rapidos"]');
     this.filtrosRapidosEl?.addEventListener("click", (e) => {
@@ -322,13 +321,6 @@ export class AgendamentosView extends View {
     else if (this.busca && this.user?.nome && this.busca === this.user.nome) ativoTipo = "minhas";
     for (const btn of btns) {
       btn.classList.toggle("is-active", btn.dataset.filtroRapido === ativoTipo);
-    }
-    if (this.btnFiltros) {
-      const ativo = Boolean(ativoTipo);
-      this.btnFiltros.dataset.active = String(ativo);
-      const label = ativo ? "Filtros rápidos (1 ativo)" : "Filtros rápidos";
-      this.btnFiltros.setAttribute("aria-label", label);
-      this.btnFiltros.title = label;
     }
   }
 
@@ -717,6 +709,8 @@ export class AgendamentosView extends View {
 
   _pintarLimparFiltros() {
     if (this.botaoLimparFiltros) this.botaoLimparFiltros.hidden = !this._temFiltro();
+    const ativo = this.status !== "Todos" || this.prioridade !== "Todas" || Boolean(this.quando || (this.busca && this.busca === this.user?.nome));
+    pintarBotaoFiltros(this.btnFiltros, ativo);
   }
 
   _limparFiltros() {

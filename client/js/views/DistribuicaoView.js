@@ -13,6 +13,7 @@ import { relatorioRetornosTexto } from "../domain/agenteReport.js";
 import { classificarRetorno, agruparRetornos } from "../domain/agenteStatus.js";
 import { AgenteDetalheModal } from "./AgenteDetalheModal.js";
 import { ErroApi } from "../api/ApiPainel.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 
 const RESULTADOS = {
   sucesso: "badge--success", erro: "badge--danger", pendencias: "badge--warning",
@@ -69,14 +70,20 @@ export class DistribuicaoView extends View {
             <button type="button" class="btn btn--small btn--ghost" data-action="copy-report">${iconeSvg("copiar")} Copiar relatório</button>
           </div>
         </div>
-        <div class="toolbar distribution-report-filters">
-          <div class="field">
-            <label class="field__label" for="dist-log-search">Buscar</label>
-            <input type="search" class="input" id="dist-log-search" data-role="log-search" placeholder="Filtrar logs" />
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="dist-log-search">Buscar</label>
+              <input type="search" class="input" id="dist-log-search" data-role="log-search" placeholder="Filtrar logs" />
+            </div>
+            ${botaoFiltros("dist-log-filtros")}
           </div>
+        </div>
+        <div class="filtros-popover" id="dist-log-filtros" popover="auto" aria-label="Filtros de retornos">
+          <span class="filtros-popover__title">Filtros</span>
           <div class="field">
-            <label class="field__label" for="dist-log-status">Último resultado</label>
-            <select class="input" id="dist-log-status" data-role="log-status">
+            <label class="field__label" id="dist-log-status-label" for="dist-log-status">Último resultado</label>
+            <select class="input" id="dist-log-status" data-role="log-status" aria-labelledby="dist-log-status-label">
               <option value="todos">Todos</option>
               <option value="erro">Com erro</option>
               <option value="pendencias">Com pendências</option>
@@ -86,8 +93,8 @@ export class DistribuicaoView extends View {
             </select>
           </div>
           <div class="field">
-            <label class="field__label" for="dist-log-system">Sistema</label>
-            <select class="input" id="dist-log-system" data-role="log-system"><option value="">Todos</option></select>
+            <label class="field__label" id="dist-log-system-label" for="dist-log-system">Sistema</label>
+            <select class="input" id="dist-log-system" data-role="log-system" aria-labelledby="dist-log-system-label"><option value="">Todos</option></select>
           </div>
         </div>
         <div class="distribution-report-list" data-role="logs"></div>
@@ -99,14 +106,20 @@ export class DistribuicaoView extends View {
           <div><h2 class="card__title">Situação dos agentes</h2><p class="distribution-section__description">Estado atual e versão do último sistema informado por cada agente.</p></div>
           <span class="result-count" data-role="agents-count"></span>
         </div>
-        <div class="toolbar distribution-report-filters">
-          <div class="field">
-            <label class="field__label" for="dist-search">Buscar</label>
-            <input type="search" class="input" id="dist-search" data-role="search" placeholder="Filtrar agentes" />
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="dist-search">Buscar</label>
+              <input type="search" class="input" id="dist-search" data-role="search" placeholder="Filtrar agentes" />
+            </div>
+            ${botaoFiltros("dist-agente-filtros")}
           </div>
+        </div>
+        <div class="filtros-popover" id="dist-agente-filtros" popover="auto" aria-label="Filtros de agentes">
+          <span class="filtros-popover__title">Filtros</span>
           <div class="field">
-            <label class="field__label" for="dist-situation">Situação</label>
-            <select class="input" id="dist-situation" data-role="situation-filter">
+            <label class="field__label" id="dist-situation-label" for="dist-situation">Situação</label>
+            <select class="input" id="dist-situation" data-role="situation-filter" aria-labelledby="dist-situation-label">
               <option value="todos">Todas</option>
               <option value="desatualizado">Desatualizados</option>
               <option value="erro">Com erro</option>
@@ -120,8 +133,8 @@ export class DistribuicaoView extends View {
             </select>
           </div>
           <div class="field">
-            <label class="field__label" for="dist-system">Sistema</label>
-            <select class="input" id="dist-system" data-role="system-filter"><option value="">Todos</option></select>
+            <label class="field__label" id="dist-system-label" for="dist-system">Sistema</label>
+            <select class="input" id="dist-system" data-role="system-filter" aria-labelledby="dist-system-label"><option value="">Todos</option></select>
           </div>
         </div>
         <div class="table-wrap distribution-agent-table-wrap">
@@ -143,6 +156,10 @@ export class DistribuicaoView extends View {
     this.logSearch = this.container.querySelector('[data-role="log-search"]');
     this.logStatus = this.container.querySelector('[data-role="log-status"]');
     this.logSystem = this.container.querySelector('[data-role="log-system"]');
+    this.btnFiltrosRetornos = this.container.querySelector('[aria-controls="dist-log-filtros"]');
+    this.btnFiltrosAgentes = this.container.querySelector('[aria-controls="dist-agente-filtros"]');
+    conectarPopover(this.btnFiltrosRetornos, this.container.querySelector("#dist-log-filtros"));
+    conectarPopover(this.btnFiltrosAgentes, this.container.querySelector("#dist-agente-filtros"));
     this.container.querySelector('[data-action="refresh"]').addEventListener("click", async (event) => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -271,6 +288,7 @@ export class DistribuicaoView extends View {
   }
 
   _desenharRegistros() {
+    pintarBotaoFiltros(this.btnFiltrosRetornos, this.filtroRetorno !== "todos" || Boolean(this.filtroSistemaRetorno));
     const list = this.container.querySelector('[data-role="logs"]');
     const groups = this._gruposDeRegistroFiltrados();
     list.replaceChildren();
@@ -346,6 +364,7 @@ export class DistribuicaoView extends View {
   }
 
   _desenharAgentes() {
+    pintarBotaoFiltros(this.btnFiltrosAgentes, this.filtroSituacao !== "todos" || Boolean(this.filtroSistema));
     const body = this.container.querySelector('[data-role="agents"]');
     const all = this.painel?.agentes || [];
     const filtered = all.filter((agent) => {

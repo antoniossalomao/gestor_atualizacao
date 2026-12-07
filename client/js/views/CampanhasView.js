@@ -13,6 +13,7 @@ import { comBotaoOcupado } from "../components/botaoOcupado.js";
 import { EscolhaDeClientes } from "../components/EscolhaDeClientes.js";
 import { filtrarClientesCampanha, modeloComQuemFalta } from "../domain/campanhas.js";
 import { ocuparAlturaDisponivel } from "../components/alturaDisponivel.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 import {
   listaCampanhas,
   cabecalhoCampanha,
@@ -73,11 +74,20 @@ export class CampanhasView extends View {
           <nav class="campanhas__lista" data-role="lista" aria-label="Campanhas"></nav>
           <section class="campanhas__detalhe" data-role="detalhe" aria-live="polite">
             <div data-role="cabecalho"></div>
-            <div class="toolbar campanhas__toolbar" data-role="toolbar-clientes" hidden>
+            <div class="toolbar toolbar--filtros campanhas__toolbar" data-role="toolbar-clientes" hidden>
+              <div class="toolbar__busca">
+                <div class="field">
+                  <input class="input" data-role="busca" type="search" autocomplete="off" placeholder="Buscar cliente, código ou cidade" aria-label="Buscar cliente, código ou cidade" />
+                </div>
+                ${botaoFiltros("campanhas-filtros")}
+              </div>
+              <div class="toolbar__acoes">
+                <span class="result-count" data-role="count" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="filtros-popover" id="campanhas-filtros" popover="auto" aria-label="Filtros de clientes da campanha">
+              <span class="filtros-popover__title">Situação dos clientes</span>
               <div class="filtros-rapidos" data-role="filtros" role="group" aria-label="Filtrar clientes da campanha"></div>
-              <input class="input campanhas__busca" data-role="busca" type="search" autocomplete="off" placeholder="Buscar cliente, código ou cidade" aria-label="Buscar cliente, código ou cidade" />
-              <div class="toolbar-spacer"></div>
-              <span class="result-count" data-role="count" aria-live="polite"></span>
             </div>
             <div class="campanhas__tabela" data-role="table" hidden></div>
           </section>
@@ -87,6 +97,8 @@ export class CampanhasView extends View {
     this.listaEl = this.container.querySelector('[data-role="lista"]');
     this.cabecalhoEl = this.container.querySelector('[data-role="cabecalho"]');
     this.toolbarClientes = this.container.querySelector('[data-role="toolbar-clientes"]');
+    this.btnFiltros = this.container.querySelector('[data-action="toggle-filtros"]');
+    const { fechar } = conectarPopover(this.btnFiltros, this.container.querySelector("#campanhas-filtros"));
     this.filtrosEl = this.container.querySelector('[data-role="filtros"]');
     this.tableEl = this.container.querySelector('[data-role="table"]');
 
@@ -136,8 +148,10 @@ export class CampanhasView extends View {
       const botao = e.target.closest("[data-filtro]");
       if (!botao) return;
       this.filtro = botao.dataset.filtro;
+      fechar();
       this._salvar();
       this._pintarClientes();
+      this.btnFiltros.focus();
     });
     const buscar = aguardarPausa(() => this._pintarClientes(), 180);
     this.container.querySelector('[data-role="busca"]').addEventListener("input", (e) => {
@@ -222,6 +236,7 @@ export class CampanhasView extends View {
 
   _pintarClientes() {
     if (!this.detalhe) return;
+    pintarBotaoFiltros(this.btnFiltros, this.filtro !== "todos");
     const clientes = this.detalhe.clientes;
     const contagens = { todos: clientes.length };
     for (const c of clientes) contagens[c.situacao] = (contagens[c.situacao] || 0) + 1;

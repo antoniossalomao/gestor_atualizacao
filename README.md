@@ -8,10 +8,10 @@ Painel web para controlar as atualizações de sistemas instalados em clientes: 
 
 ## Telas e recursos principais
 
-- **Atualizações:** registro central de atualizações por cliente, sistemas, versão (oficial cadastrada ou edição manual), responsável, data, motivo, máquinas e observações. Traz toolbar unificada com busca instantânea, filtros de data com chips ativos, importação/exportação `.xlsx` com prévia em transação única, seleção em lote (`Shift` + clique) e relatórios em texto limpo ou impressão/PDF.
+- **Atualizações** registra cliente, sistemas, versão (oficial ou manual), responsável, data, motivo, máquinas e observações. O botão **Filtros**, ao lado de **Buscar**, reúne responsável e período. A tela identifica os filtros aplicados abaixo da busca e oferece importação e exportação `.xlsx`, seleção em lote (`Shift` + clique) e relatórios em texto ou PDF.
 - **Clientes e Ficha 360°:** cadastro com código, cidade, grupo/rede, regime tributário e sistemas contratados; ação direta para gerenciar IDs de acesso remoto por máquina com cópia rápida e modal completo com matriz de versões e histórico.
-- **Agendamentos:** tarefas internas da equipe em colunas Kanban (*A Fazer*, *Em Andamento*, *Sem resposta*, *Concluído*) com prioridade, sistema, observação, arrastar-e-soltar, conversão em atualização e arquivamento automático após o prazo configurado.
-- **Resumo:** visão geral dos últimos **60 dias** com cards de KPI interativos, gráficos por responsável e por sistema (com comparativo mensal e clique para filtrar), tendência de 12 meses e situação consolidada das versões dos clientes.
+- **Agendamentos** organiza as tarefas da equipe em colunas Kanban (*A Fazer*, *Em Andamento*, *Sem resposta*, *Concluído*), com arrastar e soltar, conversão em atualização e arquivamento automático. **Filtros**, ao lado da busca, reúne status, prioridade e atalhos como *Minhas tarefas* e *Atrasadas*.
+- **Resumo** reúne indicadores interativos e gráficos por responsável e por sistema. Na primeira linha de gráficos, a tendência mensal dos últimos 12 meses aparece à esquerda e a frequência de atualização, com destaque para os últimos 60 dias, à direita.
 - **Sistemas:** filtro padrão em `B_Vendas` (ordenado pela última atualização), consulta da situação de cada cliente contra as **versões oficiais** cadastradas com autoria, data de referência e trava de edição concorrente. Sistemas marcados como dependentes acompanham a data do `B_Vendas`.
 - **Campanhas:** metas temporárias de versão para todos os clientes do sistema, por cidade ou para uma lista selecionada, com acompanhamento ao vivo, agendamento em lote de pendentes, criação a partir de quem faltou e congelamento de placar ao encerrar.
 - **Administração (apenas administradores):** dividida em 7 seções verticais com busca rápida e índice lateral:
@@ -22,7 +22,7 @@ Painel web para controlar as atualizações de sistemas instalados em clientes: 
   5. *Backups e recuperação* (cópias automáticas na subida e criação manual sob demanda, download e restauração com senha + confirmação `RESTAURAR`);
   6. *Auditoria* (histórico de alterações por entidade e autor);
   7. *Diagnóstico* (saúde do servidor, integridade do SQLite, WAL, sessões, métricas e cópia para o suporte).
-- **Configurações (por conta):** preferências sincronizadas entre navegadores em 6 seções (*Minha conta*, *Trabalho diário*, *Notificações*, *Interface e acessibilidade*, *Regras da equipe*, *Sobre e ajuda*), com perfis prontos, prévia ao vivo, 9 paletas de realce (padrão Creme/Off-white matte em tema escuro e claro) e zoom padrão de 90%.
+- **Configurações** sincroniza as preferências de cada conta entre navegadores. Em *Interface e acessibilidade*, é possível ajustar tema, contraste, tamanho do texto, densidade e uma das nove cores de destaque (azul por padrão). A barra lateral escura usa o realce selecionado nos ícones, e o tema claro usa fundos cinza-neutros.
 
 ## Estrutura do repositório
 

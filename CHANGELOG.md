@@ -6,6 +6,12 @@ Diário cronológico das mudanças e decisões relevantes do painel web. Não ve
 
 ### Dezembro de 2026
 
+- **Polimento dos temas, dos filtros e do Resumo (07/12/2026).**
+  - O tema claro usa cinzas neutros nas áreas maiores. Os dois temas têm bordas discretas, sombras leves e uma hierarquia mais uniforme entre textos principais e de apoio. Os ícones da barra lateral acompanham a cor de destaque escolhida.
+  - O botão **Filtros** fica ao lado de **Buscar** em Atualizações, Agendamentos, Sistemas, Distribuição, Versões, no detalhe de Campanhas e em Administração › Auditoria. O painel reúne as opções de cada lista, incluindo responsável e período em Atualizações e status e prioridade em Agendamentos.
+  - Atualizações ganhou um limite de largura para a busca, nomes de clientes com até duas linhas e uma orientação para registrar ou importar os primeiros dados. A tabela rola na horizontal em telas estreitas.
+  - O Resumo exibe a tendência mensal na coluna mais larga à esquerda e a frequência de atualização à direita. Em telas estreitas, a tendência aparece primeiro.
+
 - **Redesign visual inspirado no Dispatch (04/12/2026):**
   - Paleta dark refinada (`#111315` / `#16191c` / bordas `6%`), modo claro calibrado (`rgba(17, 20, 24, 0.07)`, sombra leve e estados dessaturados), tipografia `IBM Plex Sans` + `IBM Plex Mono`, azul `#3b82f6` como cor de destaque padrão e escala global ajustada (`--zoom-app: 0.85`).
   - Transição circular de tema via View Transitions (`clip-path` a partir do ponto clicado), `z-index` do cabeçalho corrigido com `--camada-cabecalho`, gatilho da conta em pílula, popovers e seletores animados, `backdrop-filter: blur(3px)` nos overlays e remoção das dicas `<kbd>` visíveis na barra superior e sidebar.

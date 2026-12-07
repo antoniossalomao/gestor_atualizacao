@@ -9,7 +9,7 @@ import { escaparHtml, html, plural } from "../utils/html.js";
 import { prefs } from "../app/preferencias.js";
 import { filtrarClientesDoSistema } from "../domain/filtrosSistemas.js";
 import { iconeHtml, iconeSvg } from "../utils/icones.js";
-import { conectarPopover } from "../components/popover.js";
+import { botaoFiltros, conectarPopover, pintarBotaoFiltros } from "../components/popover.js";
 
 /** Consulta por sistema; a referência oficial só pode ser editada no painel próprio. */
 /*
@@ -40,33 +40,38 @@ export class SistemasView extends View {
   _montarDom() {
     this.container.innerHTML = `
       <div class="card sistemas-consulta">
-        <div class="toolbar sistemas-toolbar">
-          <div class="field">
-            <label class="field__label" for="sis-filtro">Sistema</label>
-            <select class="input" id="sis-filtro" data-role="sistema-filter"></select>
+        <div class="toolbar toolbar--filtros">
+          <div class="toolbar__busca">
+            <div class="field">
+              <label class="field__label" for="sis-busca">Buscar cliente ou cidade</label>
+              <input class="input" id="sis-busca" data-role="busca" type="search" autocomplete="off" />
+            </div>
+            ${botaoFiltros("sis-filtros", "filtros")}
+          </div>
+          <div class="toolbar__acoes">
+            <span class="result-count" data-role="sistema-atual"></span>
+            <span class="result-count" data-role="count" aria-live="polite"></span>
+            <button type="button" class="btn btn--subtle btn--small" data-action="oficiais">${iconeSvg("versoes")} Versões oficiais</button>
+          </div>
+        </div>
+        <div id="sis-filtros" class="filtros-popover" popover="auto" aria-label="Filtros de sistemas">
+          <div class="filtros-popover__header">
+            <span class="filtros-popover__title">Filtros</span>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
           </div>
           <div class="field">
-            <label class="field__label" for="sis-situacao">Situação</label>
-            <select class="input" id="sis-situacao" data-role="situacao-filter">
+            <label class="field__label" id="sis-filtro-label" for="sis-filtro">Sistema</label>
+            <select class="input" id="sis-filtro" data-role="sistema-filter" aria-labelledby="sis-filtro-label"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" id="sis-situacao-label" for="sis-situacao">Situação</label>
+            <select class="input" id="sis-situacao" data-role="situacao-filter" aria-labelledby="sis-situacao-label">
               <option>Todos</option><option>Em dia</option><option>Aguardando atualização</option><option>Desatualizados</option><option>Sem versão oficial</option>
             </select>
           </div>
-          <div class="field">
-            <label class="field__label" for="sis-busca">Buscar cliente ou cidade</label>
-            <input class="input" id="sis-busca" data-role="busca" type="search" autocomplete="off" />
-          </div>
-          <div class="toolbar__clear">
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-filtros" hidden>Limpar filtros</button>
-          </div>
-          <span class="result-count" data-role="count" aria-live="polite"></span>
-          <div class="toolbar-spacer"></div>
-          <button type="button" class="btn btn--toolbar-icon" data-action="filtros" popovertarget="sis-filtros" aria-label="Filtros" title="Filtros" aria-expanded="false" aria-controls="sis-filtros">${iconeSvg("filtro")}</button>
-          <button type="button" class="btn btn--subtle btn--small" data-action="oficiais">${iconeSvg("versoes")} Versões oficiais</button>
-        </div>
-        <div id="sis-filtros" class="filtros-popover" popover="auto" aria-label="Filtros de data">
           <div class="filtros-popover__header">
             <span class="filtros-popover__title">Data de corte</span>
-            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-data">Limpar</button>
+            <button type="button" class="btn btn--small btn--ghost" data-action="limpar-data">Limpar data</button>
           </div>
           <div class="field field--data">
             <label class="field__label" for="sis-antes">Última atualização antes de</label>
@@ -156,12 +161,13 @@ export class SistemasView extends View {
     this.situacaoFilter = this.container.querySelector('[data-role="situacao-filter"]');
     this.buscaInput = this.container.querySelector('[data-role="busca"]');
     this.dataInput = this.container.querySelector('[data-role="atualizacao-antes"]');
+    this.sistemaAtual = this.container.querySelector('[data-role="sistema-atual"]');
     this.botaoFiltros = this.container.querySelector('[data-action="filtros"]');
     this.botaoLimparFiltros = this.container.querySelector('[data-action="limpar-filtros"]');
     this.situacaoFilter.value = this.situacao;
     this.buscaInput.value = this.busca;
     this.dataInput.value = this.atualizacaoAntesDe;
-    conectarPopover(this.botaoFiltros, this.container.querySelector("#sis-filtros"));
+    const { fechar } = conectarPopover(this.botaoFiltros, this.container.querySelector("#sis-filtros"));
     this._mostrarFiltrosAtivos();
 
     this.sistemaFilter.addEventListener("change", () => {
@@ -197,7 +203,11 @@ export class SistemasView extends View {
       this._recarregarLista();
       this.dataInput.focus();
     });
-    this.botaoLimparFiltros.addEventListener("click", () => this._limparFiltros());
+    this.botaoLimparFiltros.addEventListener("click", () => {
+      fechar();
+      this._limparFiltros();
+      this.botaoFiltros.focus();
+    });
     this.container.querySelector('[data-action="oficiais"]').addEventListener("click", () => this._abrirOficiais());
   }
 
@@ -383,19 +393,11 @@ export class SistemasView extends View {
     this._mostrarFiltrosAtivos();
   }
 
-  /**
-   * Como em Atualizações: "Filtros (1)" quando há data escolhida -- com o
-   * painel fechado, era a única pista de que a lista estava recortada -- e
-   * "Limpar filtros" só quando há o que limpar. O sistema não conta: sempre
-   * há um escolhido.
-   */
   _mostrarFiltrosAtivos() {
-    const ativo = Boolean(this.atualizacaoAntesDe);
-    this.botaoFiltros.dataset.active = String(ativo);
-    const label = ativo ? "Filtros (data de corte ativa)" : "Filtros";
-    this.botaoFiltros.setAttribute("aria-label", label);
-    this.botaoFiltros.title = label;
-    this.botaoLimparFiltros.hidden = !(this.atualizacaoAntesDe || this.busca || this.situacao !== "Todos");
+    const ativo = this.situacao !== "Todos" || Boolean(this.atualizacaoAntesDe);
+    pintarBotaoFiltros(this.botaoFiltros, ativo);
+    this.sistemaAtual.textContent = this.sistema ? `Sistema: ${this.sistema}` : "";
+    this.botaoLimparFiltros.hidden = !ativo && !this.busca;
   }
 
   _limparData() {

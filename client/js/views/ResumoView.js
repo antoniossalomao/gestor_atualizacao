@@ -58,12 +58,12 @@ export class ResumoView extends View {
       -->
       <div class="card-row card-row--aside">
         <div class="card">
-          <h2 class="card__title">Frequência de atualização</h2>
-          <div data-role="situacao"></div>
-        </div>
-        <div class="card">
           <div class="tendencia-cabecalho"><h2 class="card__title">Tendência mensal de atualizações</h2><span data-role="tendencia-atual"></span></div>
           <div data-role="tendencia"></div>
+        </div>
+        <div class="card">
+          <h2 class="card__title">Frequência de atualização</h2>
+          <div data-role="situacao"></div>
         </div>
       </div>
 

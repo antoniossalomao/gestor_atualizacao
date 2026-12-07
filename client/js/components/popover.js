@@ -1,4 +1,21 @@
+import { html } from "../utils/html.js";
+import { iconeHtml } from "../utils/icones.js";
+
 let polyfillCarregado = false;
+
+/** @param {string} id @param {string} [acao] */
+export function botaoFiltros(id, acao = "toggle-filtros") {
+  return html`<button type="button" class="btn btn--toolbar-icon toolbar__filtros" data-action="${acao}"
+    popovertarget="${id}" aria-expanded="false" aria-controls="${id}">${iconeHtml("filtro")} Filtros</button>`;
+}
+
+/** @param {HTMLElement} botao @param {boolean} ativo */
+export function pintarBotaoFiltros(botao, ativo) {
+  botao.dataset.active = String(ativo);
+  const rotulo = ativo ? "Filtros (ativos)" : "Filtros";
+  botao.setAttribute("aria-label", rotulo);
+  botao.title = rotulo;
+}
 
 /**
  * Conecta um botão disparador a um `[popover]` com sincronização de

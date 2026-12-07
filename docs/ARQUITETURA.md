@@ -46,6 +46,8 @@ routes/ -> controllers/ -> services/ -> database/
 - **`views/`** orquestra cada tela ligando domínio, templates, componentes e `ApiPainel`.
 - **`api/ApiPainel.js`** é o único módulo que executa `fetch` (centraliza token CSRF, sessão e erros de rede).
 
+As cores, sombras e densidades dos temas ficam em `client/css/theme.css`. Nas listas com busca e filtros adicionais, as views usam o botão compartilhado de `components/popover.js` ao lado da busca. Cada view aplica os critérios da lista e os guarda quando há uma preferência associada.
+
 ### Estilo, vocabulário e commits
 
 - Escreva nomes de domínio, UI e comentários em **português**; inglês apenas onde a linguagem impõe.
