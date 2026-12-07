@@ -6,6 +6,9 @@ Diário cronológico das mudanças e decisões relevantes do painel web. Não ve
 
 ### Dezembro de 2026
 
+- **Guias técnicos e ferramentas de desenvolvimento (07/12/2026).**
+  - Integrados os guias de front-end e back-end da branch `gestorv2`, com o comportamento responsivo existente como referência. O CI passou para Node.js 24 e a checagem do projeto usa TypeScript 7.
+  - O manifesto e o lockfile do servidor foram preservados para evitar uma reinstalação no deploy Windows. A instalação proposta exigia compilação do SQLite com o SDK do Windows, indisponível no ambiente de validação.
 - **Polimento dos temas, dos filtros e do Resumo (07/12/2026).**
   - O tema claro usa cinzas neutros nas áreas maiores. Os dois temas têm bordas discretas, sombras leves e uma hierarquia mais uniforme entre textos principais e de apoio. Os ícones da barra lateral acompanham a cor de destaque escolhida.
   - O botão **Filtros** fica ao lado de **Buscar** em Atualizações, Agendamentos, Sistemas, Distribuição, Versões, no detalhe de Campanhas e em Administração › Auditoria. O painel reúne as opções de cada lista, incluindo responsável e período em Atualizações e status e prioridade em Agendamentos.

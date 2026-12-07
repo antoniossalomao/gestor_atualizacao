@@ -34,6 +34,8 @@ Mexeu em tela, componente ou CSS? O repositório não tem testes de navegador ([
 
 `domain/`, `templates/` e `utils/` **não podem tocar no DOM** — `npm run check` e `html-seguro.test.mjs` conferem isso. Se um arquivo só passa acessando `document`, está na pasta errada.
 
+Os guias em [docs/agents/](docs/agents/) complementam estas orientações. Consulte o [guia de interface](docs/agents/frontend-interface-rules.md), o [guia de acessibilidade](docs/agents/frontend-accessibility.md) ou o [guia do servidor](docs/agents/backend-node.md) conforme a tarefa. Preserve o comportamento responsivo das telas existentes.
+
 ## Testes
 
 O critério não é percentual de cobertura: **toda regra que, se quebrar, erra em silêncio precisa de teste** (permissão, validação de data, ordenação, paginação, roteamento, propagação de rename, normalização de nomes).

@@ -4,7 +4,7 @@ Painel web para controlar as atualizações de sistemas instalados em clientes: 
 
 > **Escopo das melhorias:** o **Atualizador Automático** (agentes, distribuição e publicação de pacotes) está pausado. Pedidos gerais de análise, planejamento ou melhoria cobrem apenas o painel de gestão, salvo pedido explícito de retomada desse módulo.
 
-**Stack:** Node.js (`>= 20.6.0`, testado/CI em `22`) + Express 5 + SQLite (`better-sqlite3`) no servidor, e HTML/CSS/JavaScript puro (ES Modules nativos) no navegador — **sem framework e sem etapa de build**.
+**Stack:** Node.js 22 ou superior (CI em Node.js 24) + Express 5 + SQLite (`better-sqlite3`) no servidor, e HTML/CSS/JavaScript puro (ES Modules nativos) no navegador — **sem framework e sem etapa de build**.
 
 ## Telas e recursos principais
 
@@ -67,7 +67,7 @@ docs/
 
 ## Como rodar localmente (desenvolvimento)
 
-Requer **Node.js `>= 20.6.0`** (produção e CI utilizam Node `22`).
+O servidor requer **Node.js 22 ou superior**. A integração contínua usa Node.js 24.
 
 ```powershell
 # 1. Instalar dependências do servidor e do verificador de tipos da raiz

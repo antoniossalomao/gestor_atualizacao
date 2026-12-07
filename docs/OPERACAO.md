@@ -104,7 +104,7 @@ nssm start GestorApp
 
 ### 1.2 Azure App Service (Instância Web)
 
-Compatível com Node.js 22 LTS (Linux ou Windows), deixando a terminação TLS para o balanceador da Azure:
+Use Node.js 22 ou superior (Linux ou Windows) e deixe a terminação TLS para o balanceador da Azure:
 
 - **App Settings obrigatórias:**
   - `SESSION_SECURE=true` e `TRUST_PROXY=true` *(o servidor aceita `X-Forwarded-Proto` e `X-ARR-SSL`)*;

@@ -8,7 +8,7 @@ Este documento consolida o guia de contribuição, a arquitetura de código, os 
 
 ### Ambiente e verificações obrigatórias
 
-O repositório exige apenas **Node.js `>= 20.6.0`** (CI e produção usam `22`) e **não possui bundler nem dependências de front-end**.
+O servidor requer **Node.js 22 ou superior**, e o CI usa Node.js 24. O front-end roda no navegador sem bundler e sem dependências próprias.
 
 ```powershell
 npm run check     # verificação estática via tsc --noEmit nos módulos puros
